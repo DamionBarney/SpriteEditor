@@ -17,17 +17,17 @@
    <widget class="QWidget" name="framePanel" native="true">
     <property name="geometry">
      <rect>
-      <x>0</x>
-      <y>0</y>
-      <width>401</width>
+      <x>-10</x>
+      <y>-10</y>
+      <width>381</width>
       <height>881</height>
      </rect>
     </property>
     <widget class="QWidget" name="layoutWidget">
      <property name="geometry">
       <rect>
-       <x>110</x>
-       <y>560</y>
+       <x>90</x>
+       <y>820</y>
        <width>181</width>
        <height>26</height>
       </rect>
@@ -52,28 +52,18 @@
     <widget class="QListWidget" name="FrameList">
      <property name="geometry">
       <rect>
-       <x>50</x>
-       <y>230</y>
-       <width>281</width>
-       <height>261</height>
+       <x>60</x>
+       <y>200</y>
+       <width>251</width>
+       <height>611</height>
       </rect>
      </property>
     </widget>
-   </widget>
-   <widget class="QWidget" name="toolPanel" native="true">
-    <property name="geometry">
-     <rect>
-      <x>1180</x>
-      <y>0</y>
-      <width>301</width>
-      <height>881</height>
-     </rect>
-    </property>
     <widget class="QPushButton" name="PreviewFrame">
      <property name="geometry">
       <rect>
-       <x>130</x>
-       <y>40</y>
+       <x>150</x>
+       <y>50</y>
        <width>80</width>
        <height>24</height>
       </rect>
@@ -82,10 +72,36 @@
       <string>Preview </string>
      </property>
     </widget>
+    <widget class="QFrame" name="frame">
+     <property name="geometry">
+      <rect>
+       <x>100</x>
+       <y>90</y>
+       <width>171</width>
+       <height>80</height>
+      </rect>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::Shape::StyledPanel</enum>
+     </property>
+     <property name="frameShadow">
+      <enum>QFrame::Shadow::Raised</enum>
+     </property>
+    </widget>
+   </widget>
+   <widget class="QWidget" name="toolPanel" native="true">
+    <property name="geometry">
+     <rect>
+      <x>1190</x>
+      <y>0</y>
+      <width>271</width>
+      <height>881</height>
+     </rect>
+    </property>
     <widget class="QWidget" name="layoutWidget">
      <property name="geometry">
       <rect>
-       <x>60</x>
+       <x>30</x>
        <y>10</y>
        <width>211</width>
        <height>26</height>
@@ -108,11 +124,11 @@
       </item>
      </layout>
     </widget>
-    <widget class="QWidget" name="">
+    <widget class="QWidget" name="layoutWidget">
      <property name="geometry">
       <rect>
-       <x>50</x>
-       <y>380</y>
+       <x>30</x>
+       <y>640</y>
        <width>221</width>
        <height>191</height>
       </rect>
@@ -145,10 +161,10 @@
    <widget class="QGraphicsView" name="graphicsView">
     <property name="geometry">
      <rect>
-      <x>365</x>
-      <y>1</y>
-      <width>841</width>
-      <height>861</height>
+      <x>370</x>
+      <y>80</y>
+      <width>821</width>
+      <height>761</height>
      </rect>
     </property>
    </widget>

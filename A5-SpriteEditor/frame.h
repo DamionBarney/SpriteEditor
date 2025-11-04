@@ -5,6 +5,9 @@ class Frame
 {
 public:
     Frame();
+
+private:
+
 };
 
 #endif // FRAME_H
