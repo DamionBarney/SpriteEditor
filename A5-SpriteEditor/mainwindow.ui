@@ -6,44 +6,44 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>1479</width>
+    <height>904</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QWidget" name="widget" native="true">
+   <widget class="QWidget" name="framePanel" native="true">
     <property name="geometry">
      <rect>
-      <x>40</x>
-      <y>209</y>
-      <width>261</width>
-      <height>261</height>
+      <x>0</x>
+      <y>0</y>
+      <width>401</width>
+      <height>881</height>
      </rect>
     </property>
-    <widget class="QWidget" name="">
+    <widget class="QWidget" name="layoutWidget">
      <property name="geometry">
       <rect>
-       <x>40</x>
-       <y>50</y>
+       <x>110</x>
+       <y>560</y>
        <width>181</width>
        <height>26</height>
       </rect>
      </property>
      <layout class="QHBoxLayout" name="horizontalLayout">
       <item>
-       <widget class="QPushButton" name="pushButton_2">
+       <widget class="QPushButton" name="addFrameButton">
         <property name="text">
-         <string>Remove Frame</string>
+         <string>Add Frame</string>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QPushButton" name="pushButton">
+       <widget class="QPushButton" name="removeFrameButton">
         <property name="text">
-         <string>Add Frame</string>
+         <string>Remove Frame</string>
         </property>
        </widget>
       </item>
@@ -52,87 +52,28 @@
     <widget class="QListWidget" name="FrameList">
      <property name="geometry">
       <rect>
-       <x>10</x>
-       <y>90</y>
+       <x>50</x>
+       <y>230</y>
        <width>281</width>
        <height>261</height>
       </rect>
      </property>
     </widget>
    </widget>
-   <widget class="QWidget" name="widget_2" native="true">
+   <widget class="QWidget" name="toolPanel" native="true">
     <property name="geometry">
      <rect>
-      <x>320</x>
-      <y>240</y>
-      <width>321</width>
-      <height>241</height>
+      <x>1180</x>
+      <y>0</y>
+      <width>301</width>
+      <height>881</height>
      </rect>
     </property>
-    <widget class="QGraphicsView" name="graphicsView">
-     <property name="geometry">
-      <rect>
-       <x>20</x>
-       <y>-20</y>
-       <width>291</width>
-       <height>251</height>
-      </rect>
-     </property>
-    </widget>
-   </widget>
-   <widget class="QWidget" name="widget_3" native="true">
-    <property name="geometry">
-     <rect>
-      <x>660</x>
-      <y>20</y>
-      <width>120</width>
-      <height>531</height>
-     </rect>
-    </property>
-    <widget class="QToolBox" name="toolBox">
-     <property name="geometry">
-      <rect>
-       <x>30</x>
-       <y>130</y>
-       <width>68</width>
-       <height>128</height>
-      </rect>
-     </property>
-     <property name="currentIndex">
-      <number>1</number>
-     </property>
-     <widget class="QWidget" name="page">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>68</width>
-        <height>68</height>
-       </rect>
-      </property>
-      <attribute name="label">
-       <string>Page 1</string>
-      </attribute>
-     </widget>
-     <widget class="QWidget" name="page_2">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>68</width>
-        <height>68</height>
-       </rect>
-      </property>
-      <attribute name="label">
-       <string>Page 2</string>
-      </attribute>
-     </widget>
-    </widget>
     <widget class="QPushButton" name="PreviewFrame">
      <property name="geometry">
       <rect>
-       <x>20</x>
-       <y>50</y>
+       <x>130</x>
+       <y>40</y>
        <width>80</width>
        <height>24</height>
       </rect>
@@ -141,32 +82,75 @@
       <string>Preview </string>
      </property>
     </widget>
+    <widget class="QWidget" name="layoutWidget">
+     <property name="geometry">
+      <rect>
+       <x>60</x>
+       <y>10</y>
+       <width>211</width>
+       <height>26</height>
+      </rect>
+     </property>
+     <layout class="QHBoxLayout" name="horizontalLayout_2">
+      <item>
+       <widget class="QPushButton" name="SaveButton">
+        <property name="text">
+         <string>Save File</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="LoadButton">
+        <property name="text">
+         <string>Load File</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+    <widget class="QWidget" name="">
+     <property name="geometry">
+      <rect>
+       <x>50</x>
+       <y>380</y>
+       <width>221</width>
+       <height>191</height>
+      </rect>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <widget class="QPushButton" name="fillBucketButton">
+        <property name="text">
+         <string>Fill Bucket</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="colorReplacerButton">
+        <property name="text">
+         <string>Replace Color</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="onionSkinButton">
+        <property name="text">
+         <string>Onion Skinning</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
    </widget>
-   <widget class="QWidget" name="">
+   <widget class="QGraphicsView" name="graphicsView">
     <property name="geometry">
      <rect>
-      <x>13</x>
-      <y>33</y>
-      <width>168</width>
-      <height>26</height>
+      <x>365</x>
+      <y>1</y>
+      <width>841</width>
+      <height>861</height>
      </rect>
     </property>
-    <layout class="QHBoxLayout" name="horizontalLayout_2">
-     <item>
-      <widget class="QPushButton" name="SaveButton">
-       <property name="text">
-        <string>Save File</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="LoadButton">
-       <property name="text">
-        <string>Load File</string>
-       </property>
-      </widget>
-     </item>
-    </layout>
    </widget>
   </widget>
   <widget class="QMenuBar" name="menubar">
@@ -174,7 +158,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>1479</width>
      <height>21</height>
     </rect>
    </property>
