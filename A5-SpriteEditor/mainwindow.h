@@ -7,6 +7,7 @@
 #include "frame.h"
 #include <QPushButton>
 #include <QSlider>
+#include <QColorDialog>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -32,6 +33,7 @@ private:
     void setupZoomControls();
     void applyZoom(int z);
     void newCanvas(int w, int h);
+    void setupColorPicker();
 
 private:
     Ui::MainWindow *ui;
@@ -44,5 +46,7 @@ private:
 
     QPushButton* btnZoomIn_;
     QPushButton* btnZoomOut_;
+
+    QColorDialog* colorDialog_ = nullptr;
 };
 #endif // MAINWINDOW_H

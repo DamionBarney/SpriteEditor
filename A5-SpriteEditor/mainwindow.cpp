@@ -11,6 +11,8 @@
 #include <QStatusBar>
 #include <algorithm>
 #include <QSpinBox>
+#include <QColorDialog>
+#include "canvasView.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -20,6 +22,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     setupCanvasIntoHost();
     setupZoomControls();
+    setupColorPicker();
 }
 
 MainWindow::~MainWindow()
@@ -85,8 +88,26 @@ void MainWindow::onZoomOut()
     applyZoom(zoom_ - 2);
 }
 
-void MainWindow::on_applyCanvasButton_clicked() {
+void MainWindow::on_applyCanvasButton_clicked()
+{
     const int w = ui->spinCanvasW->value();
     const int h = ui->spinCanvasH->value();
     newCanvas(w, h);
+}
+
+void MainWindow::setupColorPicker(){
+    colorDialog_ = new QColorDialog(this);
+    colorDialog_->setOption(QColorDialog::NoButtons);
+    colorDialog_->setWindowFlags(Qt::Widget);
+    if (ui->colorBox->layout() == nullptr){
+        QVBoxLayout* layout = new QVBoxLayout(ui->colorBox);
+        ui->colorBox->setLayout(layout);
+    }
+    ui->colorBox->layout()->addWidget(colorDialog_);
+
+    connect(colorDialog_, &QColorDialog::currentColorChanged, this, [this](const QColor &color){
+        if(canvas_){
+            canvas_->setDrawColor(const_cast<QColor&>(color));
+        }
+    });
 }
