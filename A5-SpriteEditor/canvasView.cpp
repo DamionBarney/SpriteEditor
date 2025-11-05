@@ -1,0 +1,136 @@
+#include "CanvasView.h"
+
+#include <QPainter>
+#include <QMouseEvent>
+#include <QWheelEvent>
+#include <algorithm>
+
+CanvasView::CanvasView(QWidget *parent)
+    : QWidget(parent),
+    frame_(nullptr),
+    zoom_(20),
+    color_(Qt::black),
+    mode_(Draw),
+    drawing_(false)
+{
+    setMouseTracking(true);
+    setAutoFillBackground(true);
+    setBackgroundRole(QPalette::Base);
+}
+
+void CanvasView::setFrame(Frame *f) {
+    frame_ = f;
+    update();
+}
+
+void CanvasView::setZoom(int z) {
+    zoom_ = std::clamp(z, 2, 64);
+    update();
+}
+
+int CanvasView::zoom() {
+    return zoom_;
+}
+
+void CanvasView::setDrawColor(QColor& c) {
+    color_ = c;
+}
+
+void CanvasView::setMode(Mode m) {
+    mode_ = m;
+}
+
+void CanvasView::paintEvent(QPaintEvent * /*event*/) {
+    QPainter p(this);
+
+    p.setRenderHint(QPainter::Antialiasing, false);
+    p.setRenderHint(QPainter::SmoothPixmapTransform, false);
+
+    if (!frame_) return;
+
+    int W = frame_->getWidth();
+    int H = frame_->getHeight();
+    int targetW = W * zoom_;
+    int targetH = H * zoom_;
+    QColor c1(200, 200, 200);
+    QColor c2(240, 240, 240);
+
+    for (int y = 0; y < H; ++y) {
+        for (int x = 0; x < W; ++x) {
+             bool even = ((x + y) & 1) == 0;
+            p.fillRect(x * zoom_, y * zoom_, zoom_, zoom_, even ? c1 : c2);
+        }
+    }
+
+    QImage& img = frame_->image();
+    p.drawImage(QRect(0, 0, targetW, targetH), img, img.rect(), Qt::NoFormatConversion);
+}
+
+void CanvasView::mousePressEvent(QMouseEvent *event) {
+    drawing_ = true;
+    mouseMoveEvent(event);
+}
+
+void CanvasView::mouseMoveEvent(QMouseEvent *event) {
+    if (!frame_ || !drawing_) return;
+
+    QPointF pos = event->pos();
+
+    QPoint pix = pixelFromMouse(pos);
+
+    if (pix.x() < 0 || pix.y() < 0 ||
+        pix.x() >= frame_->getWidth() || pix.y() >= frame_->getHeight())
+        return;
+
+    if (mode_ == Draw) {
+        QColor c = color_;
+        frame_->setPixel(pix.x(), pix.y(), c);
+    } else {
+        QColor transparent = Qt::transparent;
+        frame_->setPixel(pix.x(), pix.y(), transparent);
+    }
+
+    update();
+}
+
+void CanvasView::mouseReleaseEvent(QMouseEvent * /*event*/) {
+    drawing_ = false;
+}
+
+void CanvasView::wheelEvent(QWheelEvent *event)
+{
+
+    int delta = event->angleDelta().y();
+
+    int step = 0;
+    if      (delta > 0) step = +2;
+    else if (delta < 0) step = -2;
+
+    if (step != 0) {
+        int newZoom = std::clamp(zoom_ + step, 2, 64);
+        if (newZoom != zoom_) {
+            setZoom(newZoom);
+        }
+        event->accept();
+        return;
+    }
+
+    event->ignore();
+}
+
+QPoint CanvasView::pixelFromMouse(QPointF& pos) {
+    if (!frame_) return {-1, -1};
+    const int px = int(pos.x()) / zoom_;
+    const int py = int(pos.y()) / zoom_;
+    return { px, py };
+}
+
+double CanvasView::scaleX() {
+    if (!frame_ || frame_->getWidth() <= 0) return 1.0;
+    return double(width()) / double(frame_->getWidth());
+}
+
+double CanvasView::scaleY() {
+    if (!frame_ || frame_->getHeight() <= 0) return 1.0;
+    return double(height()) / double(frame_->getHeight());
+}

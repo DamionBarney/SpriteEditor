@@ -2,6 +2,11 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QColor>
+#include "canvasView.h"
+#include "frame.h"
+#include <QPushButton>
+#include <QSlider>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -14,10 +19,30 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+private slots:
+    void onZoomIn();
+    void onZoomOut();
+    void on_applyCanvasButton_clicked();
+
+private:
+    void setupCanvasIntoHost();
+    void setupZoomControls();
+    void applyZoom(int z);
+    void newCanvas(int w, int h);
 
 private:
     Ui::MainWindow *ui;
+
+    CanvasView* canvas_;
+    Frame* frame_;
+
+    int zoom_ = 20;
+    QColor color_ = Qt::black;
+
+    QPushButton* btnZoomIn_;
+    QPushButton* btnZoomOut_;
 };
 #endif // MAINWINDOW_H
