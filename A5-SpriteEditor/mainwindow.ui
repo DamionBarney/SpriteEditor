@@ -14,7 +14,7 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,0,1">
+   <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,3,1">
     <item>
      <widget class="QWidget" name="framePanel" native="true">
       <layout class="QVBoxLayout" name="verticalLayout_2">
@@ -113,54 +113,48 @@
         </layout>
        </item>
        <item>
-        <widget class="QWidget" name="colorBox" native="true"/>
+        <widget class="QWidget" name="colorBox" native="true">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+        </widget>
        </item>
        <item>
         <layout class="QVBoxLayout" name="CanvasSizeLayout">
          <item>
           <widget class="QGroupBox" name="toolBox">
+           <property name="layoutDirection">
+            <enum>Qt::LayoutDirection::LeftToRight</enum>
+           </property>
            <property name="title">
             <string>Tools</string>
            </property>
-           <widget class="QPushButton" name="fillBucketButton">
-            <property name="geometry">
-             <rect>
-              <x>0</x>
-              <y>70</y>
-              <width>328</width>
-              <height>24</height>
-             </rect>
-            </property>
-            <property name="text">
-             <string>Fill Bucket</string>
-            </property>
-           </widget>
-           <widget class="QPushButton" name="colorReplacerButton">
-            <property name="geometry">
-             <rect>
-              <x>0</x>
-              <y>100</y>
-              <width>328</width>
-              <height>24</height>
-             </rect>
-            </property>
-            <property name="text">
-             <string>Replace Color</string>
-            </property>
-           </widget>
-           <widget class="QPushButton" name="onionSkinButton">
-            <property name="geometry">
-             <rect>
-              <x>0</x>
-              <y>130</y>
-              <width>328</width>
-              <height>24</height>
-             </rect>
-            </property>
-            <property name="text">
-             <string>Onion Skinning</string>
-            </property>
-           </widget>
+           <layout class="QVBoxLayout" name="verticalLayout_5">
+            <item>
+             <widget class="QPushButton" name="fillBucketButton">
+              <property name="text">
+               <string>Fill Bucket</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="colorReplacerButton">
+              <property name="text">
+               <string>Replace Color</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="onionSkinButton">
+              <property name="text">
+               <string>Onion Skinning</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </widget>
          </item>
         </layout>
