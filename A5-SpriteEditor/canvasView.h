@@ -16,8 +16,9 @@ public:
     int  zoom();
 
     void setDrawColor(QColor& c);
-    enum Mode { Draw, Erase };
+    enum Mode { Draw, Erase, Bucket, Replace };
     void setMode(Mode m);
+    Mode getMode();
 
 protected:
     void paintEvent(QPaintEvent *event);
@@ -28,6 +29,8 @@ protected:
 
 private:
     QPoint pixelFromMouse(QPointF& pos);
+    void bucketPaint(int sx, int sy, QColor& target, QColor& replace);
+    void replaceColor(QColor& targetRGB, QColor& replaceRGB);
 
     double scaleX();
     double scaleY();

@@ -38,6 +38,7 @@ private:
     void addFrame();
     void removeFrame();
     void selectFrameList(int row);
+    void setupBucketToolControl();
 
 
 private:

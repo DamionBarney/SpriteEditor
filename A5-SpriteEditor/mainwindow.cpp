@@ -24,6 +24,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupZoomControls();
     setupColorPicker();
     setupFrameControls();
+    setupBucketToolControl();
 }
 
 MainWindow::~MainWindow()
@@ -72,6 +73,16 @@ void MainWindow::setupFrameControls()
     connect(ui->addFrameButton, &QPushButton::clicked, this, &MainWindow::addFrame);
     connect(ui->removeFrameButton, &QPushButton::clicked, this, &MainWindow::removeFrame);
     connect(ui->frameList, &QListWidget::currentRowChanged, this, &MainWindow::selectFrameList);
+}
+
+void MainWindow::setupBucketToolControl()
+{
+    // we might want to make the buttons have diff colors when it is on/off.
+    connect(ui->fillBucketButton, &QPushButton::clicked, this, [this](){if(canvas_)
+ { if(canvas_->getMode() != CanvasView::Bucket) { canvas_->setMode(CanvasView::Bucket);} else {canvas_->setMode(CanvasView::Draw);}}});
+
+    connect(ui->colorReplacerButton, &QPushButton::clicked, this, [this](){if(canvas_)
+ { if(canvas_->getMode() != CanvasView::Replace) { canvas_->setMode(CanvasView::Replace);} else {canvas_->setMode(CanvasView::Draw);}}});
 }
 
 void MainWindow::newCanvas(int w, int h)

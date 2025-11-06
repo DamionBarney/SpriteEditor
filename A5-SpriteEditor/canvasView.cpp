@@ -4,6 +4,7 @@
 #include <QMouseEvent>
 #include <QWheelEvent>
 #include <algorithm>
+#include <QStack>
 
 CanvasView::CanvasView(QWidget *parent)
     : QWidget(parent),
@@ -40,6 +41,10 @@ void CanvasView::setMode(Mode m) {
     mode_ = m;
 }
 
+CanvasView::Mode CanvasView::getMode(){
+    return mode_;
+}
+
 void CanvasView::paintEvent(QPaintEvent * /*event*/) {
     QPainter p(this);
 
@@ -68,6 +73,32 @@ void CanvasView::paintEvent(QPaintEvent * /*event*/) {
 
 void CanvasView::mousePressEvent(QMouseEvent *event) {
     drawing_ = true;
+
+    if(mode_ == Bucket){
+        QPointF pos = event->pos();
+        QPoint pix =pixelFromMouse(pos);
+        QColor replacement = color_;
+        QColor target =  frame_->pixelColor(pix.x(), pix.y());
+
+        if(target==replacement) return;
+
+        bucketPaint(pix.x(), pix.y(), target, replacement);
+        update();
+        return;
+    }
+
+    if(mode_ == Replace){
+        QPointF pos = event->pos();
+        QPoint pix =pixelFromMouse(pos);
+        QColor replacement = color_;
+        QColor target =  frame_->pixelColor(pix.x(), pix.y());
+
+        if(target==replacement) return;
+
+        replaceColor(target, replacement);
+        update();
+        return;
+    }
 
     if(event->button() == Qt::LeftButton)
         mode_ = Draw;
@@ -138,4 +169,57 @@ double CanvasView::scaleX() {
 double CanvasView::scaleY() {
     if (!frame_ || frame_->getHeight() <= 0) return 1.0;
     return double(height()) / double(frame_->getHeight());
+}
+
+void CanvasView::bucketPaint(int sx, int sy, QColor& targetRGB, QColor& replaceRGB) {
+    if (!frame_) return;
+    QImage& img = frame_->image();
+    int width = frame_->getWidth(), height = frame_->getHeight();
+
+    QRgb targetRgb = targetRGB.rgba();
+    QRgb replRgb   = replaceRGB.rgba();
+    if (targetRgb == replRgb) return;
+
+    if (sx < 0 || sy < 0 || sx >= width || sy >= height) return;
+    if (img.pixel(sx, sy) != targetRgb) return;
+
+    QStack<QPoint> st;
+    st.push(QPoint(sx, sy));
+    img.setPixelColor(sx, sy, replaceRGB);
+
+    while (!st.isEmpty()) {
+        QPoint p = st.pop();
+        int x = p.x(), y = p.y();
+
+        int nx[4] = { x+1, x-1, x,   x };
+        int ny[4] = { y,   y,   y+1, y-1 };
+
+        for (int i = 0; i < 4; ++i) {
+            int xx = nx[i], yy = ny[i];
+            if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
+            if (img.pixel(xx, yy) == targetRgb) {
+                img.setPixelColor(xx, yy, replaceRGB);
+                st.push(QPoint(xx, yy));
+            }
+        }
+    }
+}
+
+void CanvasView::replaceColor(QColor& targetRGB, QColor& replaceRGB)
+{
+    QImage& image = frame_->image();
+    int width = frame_->getWidth(), height = frame_->getHeight();
+
+    QRgb targetRgb = targetRGB.rgba();
+    QRgb replRgb   = replaceRGB.rgba();
+    if (targetRgb == replRgb) return;
+
+    for(int ix = 0; ix < width; ix++){
+        for(int iy = 0; iy < height; iy++){
+            if(image.pixel(ix, iy) == targetRgb){
+                image.setPixelColor(ix, iy, replRgb);
+            }
+        }
+
+    }
 }
