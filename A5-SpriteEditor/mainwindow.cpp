@@ -76,14 +76,30 @@ void MainWindow::setupFrameControls()
 
 void MainWindow::newCanvas(int w, int h)
 {
-    if (frame_) {
-        delete frame_;
-        frame_ = nullptr;
+    Frame* fresh = new Frame(w, h);
+
+    if (currentFrame < 0 || currentFrame >= frames_.size()) {
+        qDeleteAll(frames_);
+        frames_.clear();
+        ui->frameList->clear();
+
+        frames_.append(fresh);
+        ui->frameList->addItem("Frame 1");
+        currentFrame = 0;
+        ui->frameList->setCurrentRow(0);
+    } else {
+        Frame* old = frames_[currentFrame];
+        frames_[currentFrame] = fresh;
+        if (old == frame_) {
+            delete old;
+        } else {
+            delete old;
+        }
     }
 
-    frame_ = new Frame(w, h);
+    frame_ = fresh;
     canvas_->setFrame(frame_);
-
+    canvas_->updateGeometry();
     canvas_->update();
 
     if (ui->spinCanvasW) ui->spinCanvasW->setValue(w);
@@ -131,7 +147,7 @@ void MainWindow::addFrame(){
     Frame* newFrame = new Frame(width, height);
     frames_.append(newFrame);
 
-    ui->frameList->addItem(QString("Frames %1").arg(frames_.size()));
+    ui->frameList->addItem(QString("Frame %1").arg(frames_.size()));
     ui->frameList->setCurrentRow(frames_.size()-1);
 
     currentFrame = frames_.size() - 1;
@@ -145,7 +161,7 @@ void MainWindow::removeFrame(){
     int frameIndex = ui->frameList->currentRow();
     if (frameIndex <= 0 || frameIndex >= frames_.size())
         return;
-
+    if (frames_.size() == 1) return;
     delete frames_[frameIndex];
     frames_.removeAt(frameIndex);
     delete ui->frameList->takeItem(frameIndex);
@@ -158,6 +174,7 @@ void MainWindow::removeFrame(){
 }
 
 void MainWindow::selectFrameList(int row){
+    if (row < 0 || row >= frames_.size()) return;
     currentFrame = row;
     frame_ = frames_[row];
     canvas_->setFrame(frame_);
