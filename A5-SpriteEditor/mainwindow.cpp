@@ -143,14 +143,32 @@ void MainWindow::addFrame(){
 
 void MainWindow::removeFrame(){
     int frameIndex = ui->frameList->currentRow();
-    if (frameIndex <= 0 || frameIndex >= frames_.size())
+    if (frameIndex < 0 || frameIndex >= frames_.size())
         return;
+
+    if(frames_.size() == 1){
+        QColor transparent(Qt::transparent);
+        frame_->clear(transparent);
+        canvas_->update();
+        return;
+
+    }
 
     delete frames_[frameIndex];
     frames_.removeAt(frameIndex);
     delete ui->frameList->takeItem(frameIndex);
-    if(currentFrame != 0)
-        currentFrame -= 1;
+
+    if(frames_.isEmpty()){
+        frames_.append(new Frame(32,32));
+    }
+
+    if(frameIndex >= frames_.size())
+        frameIndex = frames_.size() - 1;
+
+    for(int i = 0; i <ui->frameList->count(); ++i)
+        ui->frameList->item(i)->setText(QString("Frame %1").arg(i+1));
+
+    currentFrame = frameIndex;
     frame_ = frames_[currentFrame];
     canvas_->setFrame(frame_);
     canvas_->update();
@@ -162,5 +180,4 @@ void MainWindow::selectFrameList(int row){
     frame_ = frames_[row];
     canvas_->setFrame(frame_);
     canvas_->update();
-
 }
