@@ -34,6 +34,11 @@ private:
     void applyZoom(int z);
     void newCanvas(int w, int h);
     void setupColorPicker();
+    void setupFrameControls();
+    void addFrame();
+    void removeFrame();
+    void selectFrameList(int row);
+
 
 private:
     Ui::MainWindow *ui;
@@ -48,5 +53,8 @@ private:
     QPushButton* btnZoomOut_;
 
     QColorDialog* colorDialog_ = nullptr;
+
+    QVector<Frame*> frames_;
+    int currentFrame = 0;
 };
 #endif // MAINWINDOW_H

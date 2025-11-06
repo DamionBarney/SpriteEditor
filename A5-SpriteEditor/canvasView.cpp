@@ -68,6 +68,11 @@ void CanvasView::paintEvent(QPaintEvent * /*event*/) {
 
 void CanvasView::mousePressEvent(QMouseEvent *event) {
     drawing_ = true;
+
+    if(event->button() == Qt::LeftButton)
+        mode_ = Draw;
+    else if(event->button() == Qt::RightButton)
+        mode_ = Erase;
     mouseMoveEvent(event);
 }
 
@@ -85,7 +90,7 @@ void CanvasView::mouseMoveEvent(QMouseEvent *event) {
     if (mode_ == Draw) {
         QColor c = color_;
         frame_->setPixel(pix.x(), pix.y(), c);
-    } else {
+    } else if(mode_ == Erase) {
         QColor transparent = Qt::transparent;
         frame_->setPixel(pix.x(), pix.y(), transparent);
     }

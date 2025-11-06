@@ -23,6 +23,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupCanvasIntoHost();
     setupZoomControls();
     setupColorPicker();
+    setupFrameControls();
 }
 
 MainWindow::~MainWindow()
@@ -44,6 +45,11 @@ void MainWindow::setupCanvasIntoHost()
     QColor c = color_;
     canvas_->setDrawColor(c);
     canvas_->setMode(CanvasView::Draw);
+    frames_.append(frame_);
+    currentFrame = 0;
+
+    ui->frameList->addItem("Frame 1");
+    ui->frameList->setCurrentRow(0);
 }
 
 void MainWindow::setupZoomControls()
@@ -59,6 +65,13 @@ void MainWindow::applyZoom(int z)
 
     zoom_ = z;
     canvas_->setZoom(zoom_);
+}
+
+void MainWindow::setupFrameControls()
+{
+    connect(ui->addFrameButton, &QPushButton::clicked, this, &MainWindow::addFrame);
+    connect(ui->removeFrameButton, &QPushButton::clicked, this, &MainWindow::removeFrame);
+    connect(ui->frameList, &QListWidget::currentRowChanged, this, &MainWindow::selectFrameList);
 }
 
 void MainWindow::newCanvas(int w, int h)
@@ -110,4 +123,44 @@ void MainWindow::setupColorPicker(){
             canvas_->setDrawColor(const_cast<QColor&>(color));
         }
     });
+}
+
+void MainWindow::addFrame(){
+    int width = frame_->getWidth();
+    int height = frame_->getHeight();
+    Frame* newFrame = new Frame(width, height);
+    frames_.append(newFrame);
+
+    ui->frameList->addItem(QString("Frames %1").arg(frames_.size()));
+    ui->frameList->setCurrentRow(frames_.size()-1);
+
+    currentFrame = frames_.size() - 1;
+    frame_ = frames_[currentFrame];
+    canvas_->setFrame(frame_);
+    canvas_->update();
+
+}
+
+void MainWindow::removeFrame(){
+    int frameIndex = ui->frameList->currentRow();
+    if (frameIndex <= 0 || frameIndex >= frames_.size())
+        return;
+
+    delete frames_[frameIndex];
+    frames_.removeAt(frameIndex);
+    delete ui->frameList->takeItem(frameIndex);
+    if(currentFrame != 0)
+        currentFrame -= 1;
+    frame_ = frames_[currentFrame];
+    canvas_->setFrame(frame_);
+    canvas_->update();
+    ui->frameList->setCurrentRow(currentFrame);
+}
+
+void MainWindow::selectFrameList(int row){
+    currentFrame = row;
+    frame_ = frames_[row];
+    canvas_->setFrame(frame_);
+    canvas_->update();
+
 }
