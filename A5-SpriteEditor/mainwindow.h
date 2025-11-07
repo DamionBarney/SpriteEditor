@@ -8,6 +8,8 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QColorDialog>
+#include <QTimer>
+#include <QLabel>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -28,6 +30,10 @@ private slots:
     void onZoomOut();
     void on_applyCanvasButton_clicked();
 
+    void onPreviewClicked();
+    void onAnimTick();
+    void onFpsChanged(int v);
+
 private:
     void setupCanvasIntoHost();
     void setupZoomControls();
@@ -39,6 +45,11 @@ private:
     void removeFrame();
     void selectFrameList(int row);
     void setupBucketToolControl();
+
+    void setupPreviewAnimation();
+    void startPreview();
+    void stopPreview();
+    void applyFps(int fps);
 
 
 private:
@@ -57,5 +68,11 @@ private:
 
     QVector<Frame*> frames_;
     int currentFrame = 0;
+
+    QTimer* animTimer_ = nullptr;
+    bool playing_= false;
+    int fps_ = 10;
+    QLabel* previewLabel_;
+    int previewIndex_ = 0;
 };
 #endif // MAINWINDOW_H

@@ -13,6 +13,9 @@
 #include <QSpinBox>
 #include <QColorDialog>
 #include "canvasView.h"
+#include <QTimer>
+#include <QPixmap>
+#include <QLabel>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -25,6 +28,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupColorPicker();
     setupFrameControls();
     setupBucketToolControl();
+    setupPreviewAnimation();
 }
 
 MainWindow::~MainWindow()
@@ -190,5 +194,86 @@ void MainWindow::selectFrameList(int row){
     frame_ = frames_[row];
     canvas_->setFrame(frame_);
     canvas_->update();
+}
 
+void MainWindow::setupPreviewAnimation(){
+    if (!ui->previewFrame->layout()) {
+        auto *lay = new QVBoxLayout(ui->previewFrame);
+        lay->setContentsMargins(0,0,0,0);
+        lay->setSpacing(0);
+    }
+
+    previewLabel_ = new QLabel(ui->previewFrame);
+    previewLabel_->setAlignment(Qt::AlignCenter);
+    previewLabel_->setStyleSheet("background-color: white;");
+    ui->previewFrame->layout()->addWidget(previewLabel_);
+
+    animTimer_ = new QTimer(this);
+    connect(animTimer_, &QTimer::timeout, this, &MainWindow::onAnimTick);
+
+    connect(ui->PreviewFrame, &QPushButton::clicked, this, &MainWindow::onPreviewClicked);
+
+    ui->fpsSlider->setRange(1, 30);
+    ui->fpsSlider->setValue(fps_);
+    connect(ui->fpsSlider, &QSlider::valueChanged, this, &MainWindow::onFpsChanged);
+    applyFps(fps_);
+}
+
+void MainWindow::applyFps(int fps) {
+    fps_ = std::max(1, std::min(60, fps));
+    animTimer_->setInterval(1000 / fps_);
+}
+
+void MainWindow::startPreview() {
+    if (playing_ || frames_.isEmpty()) return;
+
+    int start = ui->frameList->currentRow();
+    previewIndex_ = (start >= 0 && start < frames_.size()) ? start : 0;
+
+    if (previewLabel_) {
+        const QImage &img = frames_[previewIndex_]->image();
+        const QPixmap pm = QPixmap::fromImage(img)
+                               .scaled(previewLabel_->size(),
+                                       Qt::KeepAspectRatio,
+                                       Qt::FastTransformation);
+        previewLabel_->setPixmap(pm);
+    }
+
+    playing_ = true;
+    animTimer_->start();
+    ui->PreviewFrame->setText("Pause");
+}
+
+void MainWindow::stopPreview() {
+    if (!playing_) return;
+    playing_ = false;
+    animTimer_->stop();
+    ui->PreviewFrame->setText("Preview");
+}
+
+void MainWindow::onPreviewClicked() {
+    if (playing_) stopPreview();
+    else          startPreview();
+}
+
+void MainWindow::onAnimTick() {
+    if (!playing_ || frames_.isEmpty()) { stopPreview(); return; }
+
+    previewIndex_ = (previewIndex_ + 1) % frames_.size();
+
+    if (previewLabel_) {
+        const QImage &img = frames_[previewIndex_]->image();
+        const QPixmap pm = QPixmap::fromImage(img)
+                               .scaled(previewLabel_->size(),
+                                       Qt::KeepAspectRatio,
+                                       Qt::FastTransformation);
+        previewLabel_->setPixmap(pm);
+    }
+}
+
+void MainWindow::onFpsChanged(int v) {
+    const bool wasPlaying = playing_;
+    if (wasPlaying) animTimer_->stop();
+    applyFps(v);
+    if (wasPlaying) animTimer_->start();
 }
