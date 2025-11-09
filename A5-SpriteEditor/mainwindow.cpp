@@ -16,6 +16,12 @@
 #include <QTimer>
 #include <QPixmap>
 #include <QLabel>
+#include <QFileDialog>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QBuffer>
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -29,6 +35,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupFrameControls();
     setupBucketToolControl();
     setupPreviewAnimation();
+    setupSaveLoad();
 }
 
 MainWindow::~MainWindow()
@@ -174,14 +181,24 @@ void MainWindow::addFrame(){
 
 void MainWindow::removeFrame(){
     int frameIndex = ui->frameList->currentRow();
-    if (frameIndex <= 0 || frameIndex >= frames_.size())
+    if (frameIndex < 0 || frameIndex >= frames_.size())
         return;
     if (frames_.size() == 1) return;
     delete frames_[frameIndex];
     frames_.removeAt(frameIndex);
     delete ui->frameList->takeItem(frameIndex);
-    if(currentFrame != 0)
-        currentFrame -= 1;
+
+    if(frames_.isEmpty()){
+        frames_.append(new Frame(32,32));
+    }
+
+    if(frameIndex >= frames_.size())
+        frameIndex = frames_.size() - 1;
+
+    for(int i = 0; i <ui->frameList->count(); ++i)
+        ui->frameList->item(i)->setText(QString("Frame %1").arg(i+1));
+
+    currentFrame = frameIndex;
     frame_ = frames_[currentFrame];
     canvas_->setFrame(frame_);
     canvas_->update();
@@ -276,4 +293,71 @@ void MainWindow::onFpsChanged(int v) {
     if (wasPlaying) animTimer_->stop();
     applyFps(v);
     if (wasPlaying) animTimer_->start();
+}
+
+void MainWindow::setupSaveLoad(){
+    connect(ui->saveButton, &QPushButton::clicked, this, &MainWindow::save);
+    connect(ui->loadButton, &QPushButton::clicked, this, &MainWindow::load);
+}
+
+void MainWindow::save(){
+    QString fileName = QFileDialog::getSaveFileName(this, "Save Sprite Project", "", "Sprite JSON (*.json)");
+    if(fileName.isEmpty()) return;
+
+    QJsonObject root;
+    root["width"] = frame_->getWidth();
+    root["height"] = frame_->getHeight();
+    root["fps"] = fps_;
+
+    QJsonArray frameArray;
+    for(Frame* f : frames_){
+        QByteArray arr;
+        QBuffer buffer(&arr);
+        buffer.open(QIODevice::WriteOnly);
+        f->image().save(&buffer, "PNG");
+        frameArray.append(QString::fromLatin1(arr.toBase64()));
+    }
+    root["frames"] = frameArray;
+    QJsonDocument doc(root);
+    QFile file(fileName);
+    file.open(QIODevice::WriteOnly);
+    file.write(doc.toJson());
+}
+
+void MainWindow::load(){
+    QString fileName = QFileDialog::getOpenFileName(this, "Load Sprite Project", "", "Sprite JSON (*.json)");
+    if(fileName.isEmpty()) return;
+
+    QFile file(fileName);
+    file.open(QIODevice::ReadOnly);
+
+    QByteArray data = file.readAll();
+    QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (!doc.isObject()) return;
+
+    QJsonObject root = doc.object();
+    int width = root["width"].toInt(32);
+    int height = root["height"].toInt(32);
+    fps_ = root["fps"].toInt(32);
+    applyFps(fps_);
+
+    qDeleteAll(frames_);
+    frames_.clear();
+    ui->frameList->clear();
+
+    QJsonArray frameArr = root["frames"].toArray();
+    for(int i = 0; i < frameArr.size(); ++i){
+        QByteArray ba = QByteArray::fromBase64(frameArr[i].toString().toLatin1());
+        QImage img;
+        img.loadFromData(ba, "PNG");
+
+        Frame* f = new Frame(width, height);
+        f->image() = img;
+        frames_.append(f);
+        ui->frameList->addItem(QString("Frame %1").arg(i+1));
+    }
+    currentFrame = 0;
+    frame_ = frames_.first();
+    ui->frameList->setCurrentRow(0);
+    canvas_->update();
 }

@@ -50,6 +50,9 @@ private:
     void startPreview();
     void stopPreview();
     void applyFps(int fps);
+    void setupSaveLoad();
+    void save();
+    void load();
 
 
 private:
