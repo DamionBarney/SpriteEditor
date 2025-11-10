@@ -20,6 +20,9 @@ public:
     void setMode(Mode m);
     Mode getMode();
 
+    void setOnionSkin(bool active);
+    void setOnionFrame(Frame* f);
+
 protected:
     void paintEvent(QPaintEvent *event);
     void mousePressEvent(QMouseEvent *event);
@@ -41,6 +44,8 @@ private:
     QColor color_;
     Mode   mode_;
     bool   drawing_;
+    bool onionSkin_ = false;
+    Frame* onionFrame_ = nullptr;
 };
 
 #endif // CANVASVIEW_H

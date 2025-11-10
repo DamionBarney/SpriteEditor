@@ -36,6 +36,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupBucketToolControl();
     setupPreviewAnimation();
     setupSaveLoad();
+    setupOnionSkin();
 }
 
 MainWindow::~MainWindow()
@@ -88,12 +89,33 @@ void MainWindow::setupFrameControls()
 
 void MainWindow::setupBucketToolControl()
 {
-    // we might want to make the buttons have diff colors when it is on/off.
-    connect(ui->fillBucketButton, &QPushButton::clicked, this, [this](){if(canvas_)
- { if(canvas_->getMode() != CanvasView::Bucket) { canvas_->setMode(CanvasView::Bucket);} else {canvas_->setMode(CanvasView::Draw);}}});
+    connect(ui->fillBucketButton, &QPushButton::clicked, this, [this](){
+        if(canvas_){
+            if(canvas_->getMode() != CanvasView::Bucket){
+                canvas_->setMode(CanvasView::Bucket);
+                ui->fillBucketButton->setStyleSheet("background-color: lightgray;");
+                ui->colorReplacerButton->setStyleSheet("");
+            }
+            else {
+                canvas_->setMode(CanvasView::Draw);
+                ui->fillBucketButton->setStyleSheet("");
+            }
+        }
+    });
 
-    connect(ui->colorReplacerButton, &QPushButton::clicked, this, [this](){if(canvas_)
- { if(canvas_->getMode() != CanvasView::Replace) { canvas_->setMode(CanvasView::Replace);} else {canvas_->setMode(CanvasView::Draw);}}});
+    connect(ui->colorReplacerButton, &QPushButton::clicked, this, [this](){
+        if(canvas_){
+            if(canvas_->getMode() != CanvasView::Replace){
+                canvas_->setMode(CanvasView::Replace);
+                ui->colorReplacerButton->setStyleSheet("background-color: lightgray;");
+                ui->fillBucketButton->setStyleSheet("");
+            }
+            else{
+                canvas_->setMode(CanvasView::Draw);
+                ui->colorReplacerButton->setStyleSheet("");
+            }
+        }
+    });
 }
 
 void MainWindow::newCanvas(int w, int h)
@@ -210,6 +232,15 @@ void MainWindow::selectFrameList(int row){
     currentFrame = row;
     frame_ = frames_[row];
     canvas_->setFrame(frame_);
+
+
+    if(onionSkinOn && row > 0){
+        canvas_->setOnionFrame(frames_[row-1]);
+    }
+    else{
+        canvas_->setOnionFrame(nullptr);
+    }
+
     canvas_->update();
 }
 
@@ -310,7 +341,8 @@ void MainWindow::save(){
     root["fps"] = fps_;
 
     QJsonArray frameArray;
-    for(Frame* f : frames_){
+    for(int i = 0; i < frames_.size(); ++i){
+        Frame* f = frames_[i];
         QByteArray arr;
         QBuffer buffer(&arr);
         buffer.open(QIODevice::WriteOnly);
@@ -359,5 +391,31 @@ void MainWindow::load(){
     currentFrame = 0;
     frame_ = frames_.first();
     ui->frameList->setCurrentRow(0);
+    canvas_->update();
+}
+
+void MainWindow::setupOnionSkin(){
+    connect(ui->onionSkinButton, &QPushButton::clicked, this, &MainWindow::onionSkin);
+}
+
+void MainWindow::onionSkin(){
+    onionSkinOn = !onionSkinOn;
+
+    if(onionSkinOn){
+        ui->onionSkinButton->setStyleSheet("background-color: lightgray;");
+    }
+    else{
+        ui->onionSkinButton->setStyleSheet("");
+    }
+
+
+    canvas_->setOnionSkin(onionSkinOn);
+
+    if(onionSkinOn && currentFrame > 0){
+            canvas_->setOnionFrame(frames_[currentFrame - 1]);
+    }
+    else{
+        canvas_->setOnionFrame(nullptr);
+    }
     canvas_->update();
 }

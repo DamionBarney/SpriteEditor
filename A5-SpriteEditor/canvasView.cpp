@@ -67,6 +67,15 @@ void CanvasView::paintEvent(QPaintEvent * /*event*/) {
         }
     }
 
+    if(onionSkin_ && onionFrame_){
+        QImage onionSkin = onionFrame_->image().convertToFormat(QImage::Format_ARGB32);
+        QPainter tp(&onionSkin);
+        tp.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        tp.fillRect(onionSkin.rect(), QColor(100, 255, 100, 60));
+        tp.end();
+        p.drawImage(QRect(0,0, targetW, targetH), onionSkin);
+    }
+
     QImage& img = frame_->image();
     p.drawImage(QRect(0, 0, targetW, targetH), img, img.rect(), Qt::NoFormatConversion);
 }
@@ -222,4 +231,14 @@ void CanvasView::replaceColor(QColor& targetRGB, QColor& replaceRGB)
         }
 
     }
+}
+
+void CanvasView::setOnionSkin(bool active){
+    onionSkin_ = active;
+    update();
+}
+
+void CanvasView::setOnionFrame(Frame* f){
+    onionFrame_ = f;
+    update();
 }

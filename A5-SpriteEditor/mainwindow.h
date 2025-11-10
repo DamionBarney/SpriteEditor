@@ -53,6 +53,8 @@ private:
     void setupSaveLoad();
     void save();
     void load();
+    void setupOnionSkin();
+    void onionSkin();
 
 
 private:
@@ -77,5 +79,9 @@ private:
     int fps_ = 10;
     QLabel* previewLabel_;
     int previewIndex_ = 0;
+
+    bool bucketActive_ = false;
+    bool replaceActive_ = false;
+    bool onionSkinOn = false;
 };
 #endif // MAINWINDOW_H
