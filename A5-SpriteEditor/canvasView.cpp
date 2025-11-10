@@ -66,11 +66,13 @@ void CanvasView::paintEvent(QPaintEvent * /*event*/) {
             p.fillRect(x * zoom_, y * zoom_, zoom_, zoom_, even ? c1 : c2);
         }
     }
-
+    /// Setup onion skin underlay on frame
     if(onionSkin_ && onionFrame_){
+        /// Convert previous frame to Image
         QImage onionSkin = onionFrame_->image().convertToFormat(QImage::Format_ARGB32);
         QPainter tp(&onionSkin);
         tp.setCompositionMode(QPainter::CompositionMode_SourceIn);
+        /// Draw previous frame onion skin onto current frame
         tp.fillRect(onionSkin.rect(), QColor(100, 255, 100, 60));
         tp.end();
         p.drawImage(QRect(0,0, targetW, targetH), onionSkin);
@@ -111,6 +113,7 @@ void CanvasView::mousePressEvent(QMouseEvent *event) {
 
     if(event->button() == Qt::LeftButton)
         mode_ = Draw;
+    /// Erase on when right click is pressed
     else if(event->button() == Qt::RightButton)
         mode_ = Erase;
     mouseMoveEvent(event);

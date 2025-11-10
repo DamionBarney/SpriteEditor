@@ -44,7 +44,7 @@ private:
     void addFrame();
     void removeFrame();
     void selectFrameList(int row);
-    void setupBucketToolControl();
+    void setupBucketAndReplaceToolControl();
 
     void setupPreviewAnimation();
     void startPreview();
