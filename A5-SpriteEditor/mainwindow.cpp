@@ -21,10 +21,7 @@
 #include <QBuffer>
 
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent),
-    ui(new Ui::MainWindow)
-{
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow){
     ui->setupUi(this);
 
     setupCanvasIntoHost();
@@ -37,14 +34,12 @@ MainWindow::MainWindow(QWidget *parent)
     setupOnionSkin();
 }
 
-MainWindow::~MainWindow()
-{
+MainWindow::~MainWindow(){
     delete frame_;
     delete ui;
 }
 
-void MainWindow::setupCanvasIntoHost()
-{
+void MainWindow::setupCanvasIntoHost(){
     QWidget* host = ui->canvasHost;
 
     canvas_ = new CanvasView(host);
@@ -63,30 +58,26 @@ void MainWindow::setupCanvasIntoHost()
     ui->frameList->setCurrentRow(0);
 }
 
-void MainWindow::setupZoomControls()
-{
+void MainWindow::setupZoomControls(){
 
     connect(ui->ZoomIn,  &QToolButton::clicked, this, &MainWindow::onZoomIn);
     connect(ui->ZoomOut, &QToolButton::clicked, this, &MainWindow::onZoomOut);
 }
 
-void MainWindow::applyZoom(int z)
-{
+void MainWindow::applyZoom(int z){
     z = std::clamp(z, 2, 64);
 
     zoom_ = z;
     canvas_->setZoom(zoom_);
 }
 
-void MainWindow::setupFrameControls()
-{
+void MainWindow::setupFrameControls(){
     connect(ui->addFrameButton, &QPushButton::clicked, this, &MainWindow::addFrame);
     connect(ui->removeFrameButton, &QPushButton::clicked, this, &MainWindow::removeFrame);
     connect(ui->frameList, &QListWidget::currentRowChanged, this, &MainWindow::selectFrameList);
 }
 
-void MainWindow::setupBucketAndReplaceToolControl()
-{
+void MainWindow::setupBucketAndReplaceToolControl(){
     connect(ui->fillBucketButton, &QPushButton::clicked, this, [this](){
         if(canvas_){
             if(canvas_->getMode() != CanvasView::Bucket){
@@ -116,8 +107,7 @@ void MainWindow::setupBucketAndReplaceToolControl()
     });
 }
 
-void MainWindow::newCanvas(int w, int h)
-{
+void MainWindow::newCanvas(int w, int h){
     Frame* fresh = new Frame(w, h);
 
     if (currentFrame < 0 || currentFrame >= frames_.size()) {
@@ -149,18 +139,15 @@ void MainWindow::newCanvas(int w, int h)
 }
 
 
-void MainWindow::onZoomIn()
-{
+void MainWindow::onZoomIn(){
     applyZoom(zoom_ + 2);
 }
 
-void MainWindow::onZoomOut()
-{
+void MainWindow::onZoomOut(){
     applyZoom(zoom_ - 2);
 }
 
-void MainWindow::on_applyCanvasButton_clicked()
-{
+void MainWindow::on_applyCanvasButton_clicked(){
     const int w = ui->spinCanvasW->value();
     const int h = ui->spinCanvasH->value();
     newCanvas(w, h);
@@ -207,8 +194,9 @@ void MainWindow::addFrame(){
 
 void MainWindow::removeFrame(){
     int frameIndex = ui->frameList->currentRow();
-    if (frameIndex < 0 || frameIndex >= frames_.size())
+    if (frameIndex < 0 || frameIndex >= frames_.size()){
         return;
+    }
 
     /// Clear frame if only 1 frame exists
     if (frames_.size() == 1) {
@@ -224,8 +212,9 @@ void MainWindow::removeFrame(){
     delete ui->frameList->takeItem(frameIndex);
 
     /// Update frame index to previous frame
-    if(frameIndex >= frames_.size())
+    if(frameIndex >= frames_.size()){
         frameIndex = frames_.size() - 1;
+    }
 
     /// Update all frames index
     for(int i = 0; i <ui->frameList->count(); ++i)
@@ -426,7 +415,7 @@ void MainWindow::setupOnionSkin(){
 void MainWindow::onionSkin(){
     onionSkinOn = !onionSkinOn;
 
-    /// Set view of Onion Skin to represent avtive/notactive
+    /// Set view of Onion Skin to represent active/inactive
     if(onionSkinOn){
         ui->onionSkinButton->setStyleSheet("background-color: lightgray;");
     }
