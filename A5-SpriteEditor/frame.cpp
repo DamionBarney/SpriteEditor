@@ -5,15 +5,11 @@ const int defaultWidth = 32;
 const int defaultHeight = 32;
 }
 
-Frame::Frame()
-    : image_(defaultWidth, defaultHeight, QImage::Format_ARGB32)
-{
+Frame::Frame() : image_(defaultWidth, defaultHeight, QImage::Format_ARGB32){
     image_.fill(Qt::transparent);
 }
 
-Frame::Frame(int width, int height)
-    : image_(width, height, QImage::Format_ARGB32)
-{
+Frame::Frame(int width, int height)  : image_(width, height, QImage::Format_ARGB32){
     image_.fill(Qt::transparent);
 }
 

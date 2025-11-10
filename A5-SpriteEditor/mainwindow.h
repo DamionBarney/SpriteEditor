@@ -89,14 +89,14 @@ private:
     QPushButton* btnZoomIn_;
     QPushButton* btnZoomOut_;
 
-    // color dialog object
+    /// color dialog object
     QColorDialog* colorDialog_ = nullptr;
 
-    // List of frames
+    /// List of frames
     QVector<Frame*> frames_;
 
-    // index of current frame
-    int currentFrame = 0;
+    /// index of current frame
+    int currentFrame_ = 0;
 
     QTimer* animTimer_ = nullptr;
     bool playing_= false;
@@ -107,7 +107,7 @@ private:
     bool bucketActive_ = false;
     bool replaceActive_ = false;
 
-    // checks to see if onion-skin feature is active.
-    bool onionSkinOn = false;
+    /// checks to see if onion-skin feature is active.
+    bool onionSkinOn_ = false;
 };
 #endif // MAINWINDOW_H

@@ -7,11 +7,8 @@
 #include <QStack>
 
 CanvasView::CanvasView(QWidget *parent)
-    : QWidget(parent),
-    frame_(nullptr),
-    zoom_(20),
-    color_(Qt::black),
-    mode_(Draw),
+    : QWidget(parent), frame_(nullptr),
+    zoom_(20), color_(Qt::black), mode_(Draw),
     drawing_(false)
 {
     setMouseTracking(true);
@@ -126,9 +123,9 @@ void CanvasView::mouseMoveEvent(QMouseEvent *event) {
 
     QPoint pix = pixelFromMouse(pos);
 
-    if (pix.x() < 0 || pix.y() < 0 ||
-        pix.x() >= frame_->getWidth() || pix.y() >= frame_->getHeight())
+    if (pix.x() < 0 || pix.y() < 0 || pix.x() >= frame_->getWidth() || pix.y() >= frame_->getHeight()){
         return;
+    }
 
     if (mode_ == Draw) {
         QColor c = color_;
@@ -137,7 +134,6 @@ void CanvasView::mouseMoveEvent(QMouseEvent *event) {
         QColor transparent = Qt::transparent;
         frame_->setPixel(pix.x(), pix.y(), transparent);
     }
-
     update();
 }
 
@@ -145,12 +141,10 @@ void CanvasView::mouseReleaseEvent(QMouseEvent * /*event*/) {
     drawing_ = false;
 }
 
-void CanvasView::wheelEvent(QWheelEvent *event)
-{
-
+void CanvasView::wheelEvent(QWheelEvent *event){
     int delta = event->angleDelta().y();
-
     int step = 0;
+
     if      (delta > 0) step = +2;
     else if (delta < 0) step = -2;
 
@@ -217,8 +211,7 @@ void CanvasView::bucketPaint(int sx, int sy, QColor& targetRGB, QColor& replaceR
     }
 }
 
-void CanvasView::replaceColor(QColor& targetRGB, QColor& replaceRGB)
-{
+void CanvasView::replaceColor(QColor& targetRGB, QColor& replaceRGB){
     QImage& image = frame_->image();
     int width = frame_->getWidth(), height = frame_->getHeight();
 

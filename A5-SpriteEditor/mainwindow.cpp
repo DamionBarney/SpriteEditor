@@ -426,7 +426,7 @@ void MainWindow::onionSkin(){
     canvas_->setOnionSkin(onionSkinOn_);
 
     /// Retrieve previous frame for onion skin
-    if(onionSkinOn_ && currentFrame > 0){
+    if(onionSkinOn_ && currentFrame_ > 0){
             canvas_->setOnionFrame(frames_[currentFrame_ - 1]);
     }
     else{
