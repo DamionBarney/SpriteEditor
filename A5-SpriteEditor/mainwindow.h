@@ -42,17 +42,17 @@ private:
     void setupColorPicker();
 
     ///
-    /// \brief setupFrameControls: sets up connections for frame adding and removal.
+    /// \brief setupFrameControls: Sets up connections for frame adding and removal
     ///
     void setupFrameControls();
 
     ///
-    /// \brief addFrame: adds frame to list of frames and displays new frame.
+    /// \brief addFrame: Adds frame to list of frames and displays new frame
     ///
     void addFrame();
 
     ///
-    /// \brief removeFrame: removes frame from list and displays previous frame.
+    /// \brief removeFrame: Removes frame from list and displays previous frame
     ///
     void removeFrame();
     void selectFrameList(int row);
@@ -67,13 +67,13 @@ private:
     void load();
 
     ///
-    /// \brief setupOnionSkin: sets up connections for onion skin button and method.
+    /// \brief setupOnionSkin: Sets up connections for onion skin button and method
     ///
     void setupOnionSkin();
 
     ///
-    /// \brief onionSkin: displays onion-skinned frame under current displayed frame
-    ///        onion-skinned frame is a lighter green color.
+    /// \brief onionSkin: Displays onion-skinned frame under current displayed frame
+    ///        onion-skinned frame is a lighter green color
     void onionSkin();
 
 
@@ -89,13 +89,13 @@ private:
     QPushButton* btnZoomIn_;
     QPushButton* btnZoomOut_;
 
-    /// color dialog object
+    /// Color dialog object
     QColorDialog* colorDialog_ = nullptr;
 
     /// List of frames
     QVector<Frame*> frames_;
 
-    /// index of current frame
+    /// Index of current frame
     int currentFrame_ = 0;
 
     QTimer* animTimer_ = nullptr;
@@ -107,7 +107,7 @@ private:
     bool bucketActive_ = false;
     bool replaceActive_ = false;
 
-    /// checks to see if onion-skin feature is active.
+    /// Checks to see if onion-skin feature is active.
     bool onionSkinOn_ = false;
 };
 #endif // MAINWINDOW_H
