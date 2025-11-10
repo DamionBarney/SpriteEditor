@@ -52,7 +52,7 @@ void MainWindow::setupCanvasIntoHost(){
     canvas_->setDrawColor(c);
     canvas_->setMode(CanvasView::Draw);
     frames_.append(frame_);
-    currentFrame = 0;
+    currentFrame_ = 0;
 
     ui->frameList->addItem("Frame 1");
     ui->frameList->setCurrentRow(0);
@@ -110,18 +110,18 @@ void MainWindow::setupBucketAndReplaceToolControl(){
 void MainWindow::newCanvas(int w, int h){
     Frame* fresh = new Frame(w, h);
 
-    if (currentFrame < 0 || currentFrame >= frames_.size()) {
+    if (currentFrame_ < 0 || currentFrame_ >= frames_.size()) {
         qDeleteAll(frames_);
         frames_.clear();
         ui->frameList->clear();
 
         frames_.append(fresh);
         ui->frameList->addItem("Frame 1");
-        currentFrame = 0;
+        currentFrame_ = 0;
         ui->frameList->setCurrentRow(0);
     } else {
-        Frame* old = frames_[currentFrame];
-        frames_[currentFrame] = fresh;
+        Frame* old = frames_[currentFrame_];
+        frames_[currentFrame_] = fresh;
         if (old == frame_) {
             delete old;
         } else {
@@ -185,8 +185,8 @@ void MainWindow::addFrame(){
     ui->frameList->setCurrentRow(frames_.size()-1);
 
     /// Display new frame
-    currentFrame = frames_.size() - 1;
-    frame_ = frames_[currentFrame];
+    currentFrame_ = frames_.size() - 1;
+    frame_ = frames_[currentFrame_];
     canvas_->setFrame(frame_);
     canvas_->update();
 
@@ -221,22 +221,22 @@ void MainWindow::removeFrame(){
         ui->frameList->item(i)->setText(QString("Frame %1").arg(i+1));
 
     /// Display previous frame
-    currentFrame = frameIndex;
-    frame_ = frames_[currentFrame];
+    currentFrame_ = frameIndex;
+    frame_ = frames_[currentFrame_];
     canvas_->setFrame(frame_);
     canvas_->update();
-    ui->frameList->setCurrentRow(currentFrame);
+    ui->frameList->setCurrentRow(currentFrame_);
 }
 
 void MainWindow::selectFrameList(int row){
     if (row < 0 || row >= frames_.size()) return;
     /// Set canvas and frame to selected frame
-    currentFrame = row;
+    currentFrame_ = row;
     frame_ = frames_[row];
     canvas_->setFrame(frame_);
 
     /// Re-apply onion skin to selected frame if active
-    if(onionSkinOn && row > 0){
+    if(onionSkinOn_ && row > 0){
         canvas_->setOnionFrame(frames_[row-1]);
     }
     else{
@@ -402,7 +402,7 @@ void MainWindow::load(){
     }
 
     /// Set view to first frame
-    currentFrame = 0;
+    currentFrame_ = 0;
     frame_ = frames_.first();
     ui->frameList->setCurrentRow(0);
     canvas_->update();
@@ -413,21 +413,21 @@ void MainWindow::setupOnionSkin(){
 }
 
 void MainWindow::onionSkin(){
-    onionSkinOn = !onionSkinOn;
+    onionSkinOn_ = !onionSkinOn_;
 
     /// Set view of Onion Skin to represent active/inactive
-    if(onionSkinOn){
+    if(onionSkinOn_){
         ui->onionSkinButton->setStyleSheet("background-color: lightgray;");
     }
     else{
         ui->onionSkinButton->setStyleSheet("");
     }
 
-    canvas_->setOnionSkin(onionSkinOn);
+    canvas_->setOnionSkin(onionSkinOn_);
 
     /// Retrieve previous frame for onion skin
-    if(onionSkinOn && currentFrame > 0){
-            canvas_->setOnionFrame(frames_[currentFrame - 1]);
+    if(onionSkinOn_ && currentFrame > 0){
+            canvas_->setOnionFrame(frames_[currentFrame_ - 1]);
     }
     else{
         canvas_->setOnionFrame(nullptr);
