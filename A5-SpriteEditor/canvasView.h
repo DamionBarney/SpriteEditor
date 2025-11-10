@@ -20,7 +20,17 @@ public:
     void setMode(Mode m);
     Mode getMode();
 
+    ///
+    /// \brief setOnionSkin: updates frame if onion-skinning is active.
+    /// \param active: checks if onion skin feature is active.
+    ///
     void setOnionSkin(bool active);
+
+    ///
+    /// \brief setOnionFrame: sets up the previous frame (onion-skinned frame) to be displayed
+    ///        under the current frame.
+    /// \param f: previous (onion-skinned) frame.
+    ///
     void setOnionFrame(Frame* f);
 
 protected:
@@ -44,7 +54,9 @@ private:
     QColor color_;
     Mode   mode_;
     bool   drawing_;
+    /// checks if onion-skin method is active
     bool onionSkin_ = false;
+    /// previous onion frame (onion-skinned frame)
     Frame* onionFrame_ = nullptr;
 };
 
