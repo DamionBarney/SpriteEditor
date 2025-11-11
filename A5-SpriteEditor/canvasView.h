@@ -16,8 +16,22 @@ public:
     int  zoom();
 
     void setDrawColor(QColor& c);
-    enum Mode { Draw, Erase };
+    enum Mode { Draw, Erase, Bucket, Replace };
     void setMode(Mode m);
+    Mode getMode();
+
+    ///
+    /// \brief setOnionSkin: updates frame if onion-skinning is active.
+    /// \param active: checks if onion skin feature is active.
+    ///
+    void setOnionSkin(bool active);
+
+    ///
+    /// \brief setOnionFrame: sets up the previous frame (onion-skinned frame) to be displayed
+    ///        under the current frame.
+    /// \param f: previous (onion-skinned) frame.
+    ///
+    void setOnionFrame(Frame* f);
 
 protected:
     void paintEvent(QPaintEvent *event);
@@ -28,6 +42,8 @@ protected:
 
 private:
     QPoint pixelFromMouse(QPointF& pos);
+    void bucketPaint(int sx, int sy, QColor& target, QColor& replace);
+    void replaceColor(QColor& targetRGB, QColor& replaceRGB);
 
     double scaleX();
     double scaleY();
@@ -38,6 +54,10 @@ private:
     QColor color_;
     Mode   mode_;
     bool   drawing_;
+    /// checks if onion-skin method is active
+    bool onionSkin_ = false;
+    /// previous onion frame (onion-skinned frame)
+    Frame* onionFrame_ = nullptr;
 };
 
 #endif // CANVASVIEW_H

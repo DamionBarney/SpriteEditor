@@ -26,12 +26,19 @@
         </widget>
        </item>
        <item>
-        <widget class="QFrame" name="frame">
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
+        <widget class="QWidget" name="previewFrame" native="true">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
          </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
+        </widget>
+       </item>
+       <item>
+        <widget class="QSlider" name="fpsSlider">
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
          </property>
         </widget>
        </item>
@@ -79,14 +86,14 @@
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_2">
          <item>
-          <widget class="QPushButton" name="SaveButton">
+          <widget class="QPushButton" name="saveButton">
            <property name="text">
             <string>Save File</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="LoadButton">
+          <widget class="QPushButton" name="loadButton">
            <property name="text">
             <string>Load File</string>
            </property>

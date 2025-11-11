@@ -1,9 +1,7 @@
 #include "MainWindow.h"
 #include "ui_MainWindow.h"
-
 #include "canvasView.h"
 #include "frame.h"
-
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPushButton>
@@ -13,27 +11,35 @@
 #include <QSpinBox>
 #include <QColorDialog>
 #include "canvasView.h"
+#include <QTimer>
+#include <QPixmap>
+#include <QLabel>
+#include <QFileDialog>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QBuffer>
 
-MainWindow::MainWindow(QWidget *parent)
-    : QMainWindow(parent),
-    ui(new Ui::MainWindow)
-{
+
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow){
     ui->setupUi(this);
 
     setupCanvasIntoHost();
     setupZoomControls();
     setupColorPicker();
     setupFrameControls();
+    setupBucketAndReplaceToolControl();
+    setupPreviewAnimation();
+    setupSaveLoad();
+    setupOnionSkin();
 }
 
-MainWindow::~MainWindow()
-{
+MainWindow::~MainWindow(){
     delete frame_;
     delete ui;
 }
 
-void MainWindow::setupCanvasIntoHost()
-{
+void MainWindow::setupCanvasIntoHost(){
     QWidget* host = ui->canvasHost;
 
     canvas_ = new CanvasView(host);
@@ -46,44 +52,86 @@ void MainWindow::setupCanvasIntoHost()
     canvas_->setDrawColor(c);
     canvas_->setMode(CanvasView::Draw);
     frames_.append(frame_);
-    currentFrame = 0;
+    currentFrame_ = 0;
 
     ui->frameList->addItem("Frame 1");
     ui->frameList->setCurrentRow(0);
 }
 
-void MainWindow::setupZoomControls()
-{
+void MainWindow::setupZoomControls(){
 
     connect(ui->ZoomIn,  &QToolButton::clicked, this, &MainWindow::onZoomIn);
     connect(ui->ZoomOut, &QToolButton::clicked, this, &MainWindow::onZoomOut);
 }
 
-void MainWindow::applyZoom(int z)
-{
+void MainWindow::applyZoom(int z){
     z = std::clamp(z, 2, 64);
 
     zoom_ = z;
     canvas_->setZoom(zoom_);
 }
 
-void MainWindow::setupFrameControls()
-{
+void MainWindow::setupFrameControls(){
     connect(ui->addFrameButton, &QPushButton::clicked, this, &MainWindow::addFrame);
     connect(ui->removeFrameButton, &QPushButton::clicked, this, &MainWindow::removeFrame);
     connect(ui->frameList, &QListWidget::currentRowChanged, this, &MainWindow::selectFrameList);
 }
 
-void MainWindow::newCanvas(int w, int h)
-{
-    if (frame_) {
-        delete frame_;
-        frame_ = nullptr;
+void MainWindow::setupBucketAndReplaceToolControl(){
+    connect(ui->fillBucketButton, &QPushButton::clicked, this, [this](){
+        if(canvas_){
+            if(canvas_->getMode() != CanvasView::Bucket){
+                canvas_->setMode(CanvasView::Bucket);
+                ui->fillBucketButton->setStyleSheet("background-color: lightgray;");
+                ui->colorReplacerButton->setStyleSheet("");
+            }
+            else {
+                canvas_->setMode(CanvasView::Draw);
+                ui->fillBucketButton->setStyleSheet("");
+            }
+        }
+    });
+
+    connect(ui->colorReplacerButton, &QPushButton::clicked, this, [this](){
+        if(canvas_){
+            if(canvas_->getMode() != CanvasView::Replace){
+                canvas_->setMode(CanvasView::Replace);
+                ui->colorReplacerButton->setStyleSheet("background-color: lightgray;");
+                ui->fillBucketButton->setStyleSheet("");
+            }
+            else{
+                canvas_->setMode(CanvasView::Draw);
+                ui->colorReplacerButton->setStyleSheet("");
+            }
+        }
+    });
+}
+
+void MainWindow::newCanvas(int w, int h){
+    Frame* fresh = new Frame(w, h);
+
+    if (currentFrame_ < 0 || currentFrame_ >= frames_.size()) {
+        qDeleteAll(frames_);
+        frames_.clear();
+        ui->frameList->clear();
+
+        frames_.append(fresh);
+        ui->frameList->addItem("Frame 1");
+        currentFrame_ = 0;
+        ui->frameList->setCurrentRow(0);
+    } else {
+        Frame* old = frames_[currentFrame_];
+        frames_[currentFrame_] = fresh;
+        if (old == frame_) {
+            delete old;
+        } else {
+            delete old;
+        }
     }
 
-    frame_ = new Frame(w, h);
+    frame_ = fresh;
     canvas_->setFrame(frame_);
-
+    canvas_->updateGeometry();
     canvas_->update();
 
     if (ui->spinCanvasW) ui->spinCanvasW->setValue(w);
@@ -91,33 +139,33 @@ void MainWindow::newCanvas(int w, int h)
 }
 
 
-void MainWindow::onZoomIn()
-{
+void MainWindow::onZoomIn(){
     applyZoom(zoom_ + 2);
 }
 
-void MainWindow::onZoomOut()
-{
+void MainWindow::onZoomOut(){
     applyZoom(zoom_ - 2);
 }
 
-void MainWindow::on_applyCanvasButton_clicked()
-{
+void MainWindow::on_applyCanvasButton_clicked(){
     const int w = ui->spinCanvasW->value();
     const int h = ui->spinCanvasH->value();
     newCanvas(w, h);
 }
 
 void MainWindow::setupColorPicker(){
+    /// Create colorDialog
     colorDialog_ = new QColorDialog(this);
     colorDialog_->setOption(QColorDialog::NoButtons);
     colorDialog_->setWindowFlags(Qt::Widget);
+    /// Assign colorDialog to replace UI widget
     if (ui->colorBox->layout() == nullptr){
         QVBoxLayout* layout = new QVBoxLayout(ui->colorBox);
         ui->colorBox->setLayout(layout);
     }
     ui->colorBox->layout()->addWidget(colorDialog_);
 
+    /// Apply selected drawing color
     connect(colorDialog_, &QColorDialog::currentColorChanged, this, [this](const QColor &color){
         if(canvas_){
             canvas_->setDrawColor(const_cast<QColor&>(color));
@@ -126,16 +174,19 @@ void MainWindow::setupColorPicker(){
 }
 
 void MainWindow::addFrame(){
+    /// Create new frame with same width and height
     int width = frame_->getWidth();
     int height = frame_->getHeight();
     Frame* newFrame = new Frame(width, height);
     frames_.append(newFrame);
 
-    ui->frameList->addItem(QString("Frames %1").arg(frames_.size()));
+    /// Add frame to ui
+    ui->frameList->addItem(QString("Frame %1").arg(frames_.size()));
     ui->frameList->setCurrentRow(frames_.size()-1);
 
-    currentFrame = frames_.size() - 1;
-    frame_ = frames_[currentFrame];
+    /// Display new frame
+    currentFrame_ = frames_.size() - 1;
+    frame_ = frames_[currentFrame_];
     canvas_->setFrame(frame_);
     canvas_->update();
 
@@ -143,41 +194,243 @@ void MainWindow::addFrame(){
 
 void MainWindow::removeFrame(){
     int frameIndex = ui->frameList->currentRow();
-    if (frameIndex < 0 || frameIndex >= frames_.size())
+    if (frameIndex < 0 || frameIndex >= frames_.size()){
         return;
-
-    if(frames_.size() == 1){
-        QColor transparent(Qt::transparent);
-        frame_->clear(transparent);
-        canvas_->update();
-        return;
-
     }
 
+    /// Clear frame if only 1 frame exists
+    if (frames_.size() == 1) {
+        QColor transparent = Qt::transparent;
+        frames_[0]->clear(transparent);
+        canvas_->update();
+        return;
+    }
+
+    /// Remove current frame
     delete frames_[frameIndex];
     frames_.removeAt(frameIndex);
     delete ui->frameList->takeItem(frameIndex);
 
-    if(frames_.isEmpty()){
-        frames_.append(new Frame(32,32));
+    /// Update frame index to previous frame
+    if(frameIndex >= frames_.size()){
+        frameIndex = frames_.size() - 1;
     }
 
-    if(frameIndex >= frames_.size())
-        frameIndex = frames_.size() - 1;
-
+    /// Update all frames index
     for(int i = 0; i <ui->frameList->count(); ++i)
         ui->frameList->item(i)->setText(QString("Frame %1").arg(i+1));
 
-    currentFrame = frameIndex;
-    frame_ = frames_[currentFrame];
+    /// Display previous frame
+    currentFrame_ = frameIndex;
+    frame_ = frames_[currentFrame_];
     canvas_->setFrame(frame_);
     canvas_->update();
-    ui->frameList->setCurrentRow(currentFrame);
+    ui->frameList->setCurrentRow(currentFrame_);
 }
 
 void MainWindow::selectFrameList(int row){
-    currentFrame = row;
+    if (row < 0 || row >= frames_.size()) return;
+    /// Set canvas and frame to selected frame
+    currentFrame_ = row;
     frame_ = frames_[row];
     canvas_->setFrame(frame_);
+
+    /// Re-apply onion skin to selected frame if active
+    if(onionSkinOn_ && row > 0){
+        canvas_->setOnionFrame(frames_[row-1]);
+    }
+    else{
+        canvas_->setOnionFrame(nullptr);
+    }
+
+    canvas_->update();
+}
+
+void MainWindow::setupPreviewAnimation(){
+    if (!ui->previewFrame->layout()) {
+        auto *lay = new QVBoxLayout(ui->previewFrame);
+        lay->setContentsMargins(0,0,0,0);
+        lay->setSpacing(0);
+    }
+
+    previewLabel_ = new QLabel(ui->previewFrame);
+    previewLabel_->setAlignment(Qt::AlignCenter);
+    previewLabel_->setStyleSheet("background-color: white;");
+    ui->previewFrame->layout()->addWidget(previewLabel_);
+
+    animTimer_ = new QTimer(this);
+    connect(animTimer_, &QTimer::timeout, this, &MainWindow::onAnimTick);
+
+    connect(ui->PreviewFrame, &QPushButton::clicked, this, &MainWindow::onPreviewClicked);
+
+    ui->fpsSlider->setRange(1, 30);
+    ui->fpsSlider->setValue(fps_);
+    connect(ui->fpsSlider, &QSlider::valueChanged, this, &MainWindow::onFpsChanged);
+    applyFps(fps_);
+}
+
+void MainWindow::applyFps(int fps) {
+    fps_ = std::max(1, std::min(60, fps));
+    animTimer_->setInterval(1000 / fps_);
+}
+
+void MainWindow::startPreview() {
+    if (playing_ || frames_.isEmpty()) return;
+
+    int start = ui->frameList->currentRow();
+    previewIndex_ = (start >= 0 && start < frames_.size()) ? start : 0;
+
+    if (previewLabel_) {
+        const QImage &img = frames_[previewIndex_]->image();
+        const QPixmap pm = QPixmap::fromImage(img)
+                               .scaled(previewLabel_->size(),
+                                       Qt::KeepAspectRatio,
+                                       Qt::FastTransformation);
+        previewLabel_->setPixmap(pm);
+    }
+
+    playing_ = true;
+    animTimer_->start();
+    ui->PreviewFrame->setText("Pause");
+}
+
+void MainWindow::stopPreview() {
+    if (!playing_) return;
+    playing_ = false;
+    animTimer_->stop();
+    ui->PreviewFrame->setText("Preview");
+}
+
+void MainWindow::onPreviewClicked() {
+    if (playing_) stopPreview();
+    else          startPreview();
+}
+
+void MainWindow::onAnimTick() {
+    if (!playing_ || frames_.isEmpty()) { stopPreview(); return; }
+
+    previewIndex_ = (previewIndex_ + 1) % frames_.size();
+
+    if (previewLabel_) {
+        const QImage &img = frames_[previewIndex_]->image();
+        const QPixmap pm = QPixmap::fromImage(img)
+                               .scaled(previewLabel_->size(),
+                                       Qt::KeepAspectRatio,
+                                       Qt::FastTransformation);
+        previewLabel_->setPixmap(pm);
+    }
+}
+
+void MainWindow::onFpsChanged(int v) {
+    const bool wasPlaying = playing_;
+    if (wasPlaying) animTimer_->stop();
+    applyFps(v);
+    if (wasPlaying) animTimer_->start();
+}
+
+void MainWindow::setupSaveLoad(){
+    connect(ui->saveButton, &QPushButton::clicked, this, &MainWindow::save);
+    connect(ui->loadButton, &QPushButton::clicked, this, &MainWindow::load);
+}
+
+void MainWindow::save(){
+    /// Open File Dialog to select save location
+    QString fileName = QFileDialog::getSaveFileName(this, "Save Sprite Project", "", "Sprite JSON (*.json)");
+    if(fileName.isEmpty()) return;
+
+    /// Build json data from Frame settings
+    QJsonObject root;
+    root["width"] = frame_->getWidth();
+    root["height"] = frame_->getHeight();
+    root["fps"] = fps_;
+
+    /// Convert each frame into array of pixels
+    QJsonArray frameArray;
+    for(int i = 0; i < frames_.size(); ++i){
+        Frame* f = frames_[i];
+        QByteArray arr;
+        QBuffer buffer(&arr);
+        buffer.open(QIODevice::WriteOnly);
+        f->image().save(&buffer, "PNG");
+        /// Converts pixel data to string
+        frameArray.append(QString::fromLatin1(arr.toBase64()));
+    }
+    /// Save json to file
+    root["frames"] = frameArray;
+    QJsonDocument doc(root);
+    QFile file(fileName);
+    file.open(QIODevice::WriteOnly);
+    file.write(doc.toJson());
+}
+
+void MainWindow::load(){
+    /// Open file dialog to select file
+    QString fileName = QFileDialog::getOpenFileName(this, "Load Sprite Project", "", "Sprite JSON (*.json)");
+    if(fileName.isEmpty()) return;
+
+    QFile file(fileName);
+    file.open(QIODevice::ReadOnly);
+
+    /// Get data from Json file
+    QByteArray data = file.readAll();
+    QJsonDocument doc = QJsonDocument::fromJson(data);
+    if (!doc.isObject()) return;
+
+    /// Set sprite settings from Json
+    QJsonObject root = doc.object();
+    int width = root["width"].toInt(32);
+    int height = root["height"].toInt(32);
+    fps_ = root["fps"].toInt(32);
+    applyFps(fps_);
+
+    /// Clear out any pre-existing frames
+    qDeleteAll(frames_);
+    frames_.clear();
+    ui->frameList->clear();
+
+    /// Build each frame from Json data
+    QJsonArray frameArr = root["frames"].toArray();
+    for(int i = 0; i < frameArr.size(); ++i){
+        QByteArray ba = QByteArray::fromBase64(frameArr[i].toString().toLatin1());
+        QImage img;
+        img.loadFromData(ba, "PNG");
+
+        Frame* f = new Frame(width, height);
+        f->image() = img;
+        frames_.append(f);
+        ui->frameList->addItem(QString("Frame %1").arg(i+1));
+    }
+
+    /// Set view to first frame
+    currentFrame_ = 0;
+    frame_ = frames_.first();
+    ui->frameList->setCurrentRow(0);
+    canvas_->update();
+}
+
+void MainWindow::setupOnionSkin(){
+    connect(ui->onionSkinButton, &QPushButton::clicked, this, &MainWindow::onionSkin);
+}
+
+void MainWindow::onionSkin(){
+    onionSkinOn_ = !onionSkinOn_;
+
+    /// Set view of Onion Skin to represent active/inactive
+    if(onionSkinOn_){
+        ui->onionSkinButton->setStyleSheet("background-color: lightgray;");
+    }
+    else{
+        ui->onionSkinButton->setStyleSheet("");
+    }
+
+    canvas_->setOnionSkin(onionSkinOn_);
+
+    /// Retrieve previous frame for onion skin
+    if(onionSkinOn_ && currentFrame_ > 0){
+            canvas_->setOnionFrame(frames_[currentFrame_ - 1]);
+    }
+    else{
+        canvas_->setOnionFrame(nullptr);
+    }
     canvas_->update();
 }
