@@ -1,3 +1,8 @@
+/// ------------------------------------------------------------------------------------------------------------------------
+/// \authors Chris Ventura, Moon Jang, Noah Miller, Damion Barney
+/// \brief This class creates and implements methods used for the frame which houses the canvas on the Sprite Editing software.
+/// \version 11/11/2025 CS 3505-FALL
+/// ------------------------------------------------------------------------------------------------------------------------
 #ifndef FRAME_H
 #define FRAME_H
 

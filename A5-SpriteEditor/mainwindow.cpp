@@ -247,22 +247,24 @@ void MainWindow::selectFrameList(int row){
 }
 
 void MainWindow::setupPreviewAnimation(){
+    ///previewFrame does not have a layout
     if (!ui->previewFrame->layout()) {
         auto *lay = new QVBoxLayout(ui->previewFrame);
         lay->setContentsMargins(0,0,0,0);
         lay->setSpacing(0);
     }
-
+    /// set up and adjust label to hold previewed frames
     previewLabel_ = new QLabel(ui->previewFrame);
     previewLabel_->setAlignment(Qt::AlignCenter);
     previewLabel_->setStyleSheet("background-color: white;");
     ui->previewFrame->layout()->addWidget(previewLabel_);
-
+    /// set up timer for FPS adjustment
     animTimer_ = new QTimer(this);
     connect(animTimer_, &QTimer::timeout, this, &MainWindow::onAnimTick);
 
     connect(ui->PreviewFrame, &QPushButton::clicked, this, &MainWindow::onPreviewClicked);
 
+    /// adjust settings on FPS range and settings
     ui->fpsSlider->setRange(1, 30);
     ui->fpsSlider->setValue(fps_);
     connect(ui->fpsSlider, &QSlider::valueChanged, this, &MainWindow::onFpsChanged);
@@ -270,16 +272,16 @@ void MainWindow::setupPreviewAnimation(){
 }
 
 void MainWindow::applyFps(int fps) {
+    ///apply changed FPS
     fps_ = std::max(1, std::min(60, fps));
     animTimer_->setInterval(1000 / fps_);
 }
 
 void MainWindow::startPreview() {
     if (playing_ || frames_.isEmpty()) return;
-
     int start = ui->frameList->currentRow();
     previewIndex_ = (start >= 0 && start < frames_.size()) ? start : 0;
-
+    /// preview label must be present before displayed frames is attempted
     if (previewLabel_) {
         const QImage &img = frames_[previewIndex_]->image();
         const QPixmap pm = QPixmap::fromImage(img)
@@ -289,6 +291,7 @@ void MainWindow::startPreview() {
         previewLabel_->setPixmap(pm);
     }
 
+    ///update button text while preview is active
     playing_ = true;
     animTimer_->start();
     ui->PreviewFrame->setText("Pause");
@@ -296,6 +299,7 @@ void MainWindow::startPreview() {
 
 void MainWindow::stopPreview() {
     if (!playing_) return;
+    ///preview is not active, update preview button text and stop playing preview
     playing_ = false;
     animTimer_->stop();
     ui->PreviewFrame->setText("Preview");
@@ -310,7 +314,7 @@ void MainWindow::onAnimTick() {
     if (!playing_ || frames_.isEmpty()) { stopPreview(); return; }
 
     previewIndex_ = (previewIndex_ + 1) % frames_.size();
-
+    ///preview label must be present before any frames can be displayed for previewing frames
     if (previewLabel_) {
         const QImage &img = frames_[previewIndex_]->image();
         const QPixmap pm = QPixmap::fromImage(img)
