@@ -182,24 +182,31 @@ void CanvasView::bucketPaint(int sx, int sy, QColor& targetRGB, QColor& replaceR
     QImage& img = frame_->image();
     int width = frame_->getWidth(), height = frame_->getHeight();
 
+    /// Translate QColor parameters into QRgbs, necessary for later code.
     QRgb targetRgb = targetRGB.rgba();
     QRgb replRgb   = replaceRGB.rgba();
     if (targetRgb == replRgb) return;
 
+    /// Check if selected pixel is within the bounds of the canvas, and that the target color is the same as the replacement color.
+    /// Method ends early if either is false.
     if (sx < 0 || sy < 0 || sx >= width || sy >= height) return;
     if (img.pixel(sx, sy) != targetRgb) return;
 
+    /// Create stack for storing unchecked pixels.
     QStack<QPoint> st;
     st.push(QPoint(sx, sy));
     img.setPixelColor(sx, sy, replaceRGB);
 
+    /// When the stack is empty, there are no remaining neighboring pixels of the target color.
     while (!st.isEmpty()) {
         QPoint p = st.pop();
         int x = p.x(), y = p.y();
 
+        /// Get neighboring pixels' coordinates.
         int nx[4] = { x+1, x-1, x,   x };
         int ny[4] = { y,   y,   y+1, y-1 };
 
+        /// Check all neighboring pixels, if they're within bounds and match the target color, replace their color and add them to the stack.
         for (int i = 0; i < 4; ++i) {
             int xx = nx[i], yy = ny[i];
             if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue;
@@ -215,10 +222,12 @@ void CanvasView::replaceColor(QColor& targetRGB, QColor& replaceRGB){
     QImage& image = frame_->image();
     int width = frame_->getWidth(), height = frame_->getHeight();
 
+    /// Translate QColor parameters into QRgbs, necessary for later code.
     QRgb targetRgb = targetRGB.rgba();
     QRgb replRgb   = replaceRGB.rgba();
     if (targetRgb == replRgb) return;
 
+    /// Iterate through every pixel on the canvas, check and replace only pixels matching the target color.
     for(int ix = 0; ix < width; ix++){
         for(int iy = 0; iy < height; iy++){
             if(image.pixel(ix, iy) == targetRgb){

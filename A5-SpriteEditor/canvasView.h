@@ -42,7 +42,23 @@ protected:
 
 private:
     QPoint pixelFromMouse(QPointF& pos);
+
+    ///
+    /// \brief bucketPaint: the internal logic of the paint bucket tool,
+    ///        the selected pixel and all connected pixels of the same color are changed to the replacement color.
+    /// \param sx: the x coordinate of the selected pixel.
+    /// \param sy: the y coordinate of the selected pixel.
+    /// \param target: the initial color of the selected pixel.
+    /// \param replace: the new color that the selected pixel and other affected pixels will be given.
+    ///
     void bucketPaint(int sx, int sy, QColor& target, QColor& replace);
+
+    ///
+    /// \brief replaceColor: the internal logic of the color replacement tool,
+    ///        the selected pixel and all other pixels on the canvas of the same color are changed to the replacement color.
+    /// \param targetRGB: the initial pixel color to be replaced.
+    /// \param replaceRGB: the new color that affected pixels will be given.
+    ///
     void replaceColor(QColor& targetRGB, QColor& replaceRGB);
 
     double scaleX();
