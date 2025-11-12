@@ -5,6 +5,8 @@
 ///
 /// @brief      This class creates and implements methods used for the drawing canvas, and UI buttons present on the
 ///             Sprite Editing software.
+///
+/// Code Style Reviewed by: Damion Barney
 /// ----------------------------------------------------------------------------------------------------------------
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
@@ -16,8 +18,6 @@
 #include "spriteDocument.h"
 #include "animationPlayer.h"
 #include "canvasView.h"
-
-/// Code Style Reviewed by: Damion Barney
 
 QT_BEGIN_NAMESPACE
 namespace Ui

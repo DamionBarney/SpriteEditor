@@ -2,6 +2,8 @@
 /// @author     Chris Ventura, Moon Jang, Noah Miller, Damion Barney (Team: Byte Me)
 /// @version    11/12/2025 CS3505
 /// Repo: https://github.com/University-of-Utah-CS3505/a5-sprite-editor-f25-c7Ventura
+///
+/// Code Style Reviewed by: Moon Jang
 /// ----------------------------------------------------------------------------------------------------------------
 #include "animationPlayer.h"
 #include "spriteDocument.h"
@@ -10,8 +12,6 @@
 #include <QPixmap>
 #include <QImage>
 #include <QtGlobal>
-
-/// Code Style Reviewed by: Moon Jang
 
 AnimationPlayer::AnimationPlayer(SpriteDocument* doc, QObject* parent)
     : QObject(parent), doc_(doc), timer_(new QTimer(this))

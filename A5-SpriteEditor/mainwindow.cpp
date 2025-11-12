@@ -2,6 +2,8 @@
 /// @author     Chris Ventura, Moon Jang, Noah Miller, Damion Barney (Team: Byte Me)
 /// @version    11/12/2025 CS3505
 /// Repo: https://github.com/University-of-Utah-CS3505/a5-sprite-editor-f25-c7Ventura
+///
+/// Code Style Reviewed by: Damion Barney
 /// ----------------------------------------------------------------------------------------------------------------
 #include "MainWindow.h"
 #include "canvasView.h"
@@ -13,8 +15,6 @@
 #include <QSlider>
 #include <QFileDialog>
 #include <QListWidget>
-
-/// Code Style Reviewed by: Damion Barney
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -31,33 +31,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     setupPreviewAnimation();
     setupSaveLoad();
     setupOnionSkin();
-
-    /// Update frame list UI when frames change
-    connect(doc_, &SpriteDocument::frameListChanged, this, &MainWindow::refreshFrameListUI);
-
-    /// Update canvas when current frame changes
-    connect(doc_, &SpriteDocument::currentFrameChanged, this, [this](int idx){
-        if (canvas_) {
-            canvas_->setFrame(doc_->currentFrame());
-            if (onionSkinOn_ && idx > 0)
-                canvas_->setOnionFrame(doc_->frameAt(idx - 1));
-            else
-                canvas_->setOnionFrame(nullptr);
-            canvas_->update();
-        }
-        if (ui->frameList && idx >= 0 && idx < ui->frameList->count())
-            ui->frameList->setCurrentRow(idx);
-    });
-
-    player_ = new AnimationPlayer(doc_, this);
-    /// Update preview label when new frame pixmap is ready
-    connect(player_, &AnimationPlayer::framePixmapReady, this, [this](const QPixmap& pm){
-        if (!previewLabel_) return;
-        const QPixmap scaled = pm.scaled(previewLabel_->size(),
-                                         Qt::KeepAspectRatio,
-                                         Qt::FastTransformation);
-        previewLabel_->setPixmap(scaled);
-    });
 
     /// Apply initial FPS setting
     applyFps(doc_->fps());
@@ -132,6 +105,33 @@ void MainWindow::setupFrameControls()
     connect(ui->frameList, &QListWidget::currentRowChanged, this, &MainWindow::selectFrameList);
     connect(ui->applyCanvasButton, &QPushButton::clicked,
             this, &MainWindow::applyCanvasButtonClicked);
+
+    /// Update frame list UI when frames change
+    connect(doc_, &SpriteDocument::frameListChanged, this, &MainWindow::refreshFrameListUI);
+
+    /// Update canvas when current frame changes
+    connect(doc_, &SpriteDocument::currentFrameChanged, this, [this](int idx){
+        if (canvas_) {
+            canvas_->setFrame(doc_->currentFrame());
+            if (onionSkinOn_ && idx > 0)
+                canvas_->setOnionFrame(doc_->frameAt(idx - 1));
+            else
+                canvas_->setOnionFrame(nullptr);
+            canvas_->update();
+        }
+        if (ui->frameList && idx >= 0 && idx < ui->frameList->count())
+            ui->frameList->setCurrentRow(idx);
+    });
+
+    player_ = new AnimationPlayer(doc_, this);
+    /// Update preview label when new frame pixmap is ready
+    connect(player_, &AnimationPlayer::framePixmapReady, this, [this](const QPixmap& pm){
+        if (!previewLabel_) return;
+        const QPixmap scaled = pm.scaled(previewLabel_->size(),
+                                         Qt::KeepAspectRatio,
+                                         Qt::FastTransformation);
+        previewLabel_->setPixmap(scaled);
+    });
 }
 
 void MainWindow::setupBucketReplaceTool()
@@ -189,7 +189,11 @@ void MainWindow::setupPreviewAnimation()
     /// adjust settings on FPS range and settings
     ui->fpsSlider->setRange(1, 30);
     ui->fpsSlider->setValue(doc_->fps());
+    ui->fpsValueLabel->setText(QString::number(ui->fpsSlider->value()) + " FPS");
     connect(ui->fpsSlider, &QSlider::valueChanged, this, &MainWindow::fpsChanged);
+    connect(ui->fpsSlider, &QSlider::valueChanged, this, [this](int v){
+        ui->fpsValueLabel->setText(QString::number(v) + " FPS");
+    });
 }
 
 void MainWindow::applyFps(int fps)
@@ -308,3 +312,4 @@ void MainWindow::selectFrameList(int row)
 {
     doc_->selectFrame(row);
 }
+

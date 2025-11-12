@@ -5,14 +5,14 @@
 ///
 /// @brief      This class creates and implements methods used for the frame which houses the canvas on the Sprite
 ///             Editing software.
+///
+/// Code Style Reviewed by: Moon Jang
 /// ----------------------------------------------------------------------------------------------------------------
 #ifndef FRAME_H
 #define FRAME_H
 
 #include <QImage>
-#include <QColor>
-
-/// Code Style Reviewed by: Moon Jang
+#include <QColor> 
 
 /// @brief The Frame class represents a single frame in the sprite editing software.
 class Frame

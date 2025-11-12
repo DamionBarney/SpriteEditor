@@ -4,6 +4,8 @@
 /// Repo: https://github.com/University-of-Utah-CS3505/a5-sprite-editor-f25-c7Ventura
 ///
 /// @brief     This class creates and implements methods used for the animation player in the Sprite Editing software.
+///
+/// Code Style Reviewed by: Moon Jang
 /// ----------------------------------------------------------------------------------------------------------------
 #ifndef ANIMATION_PLAYER_H
 #define ANIMATION_PLAYER_H
@@ -13,8 +15,6 @@
 #include <QTimer>
 #include <QSize>
 #include "spriteDocument.h"
-
-/// Code Style Reviewed by: Moon Jang
 
 /// @brief The AnimationPlayer class handles playback of the sprite animation.
 class AnimationPlayer : public QObject

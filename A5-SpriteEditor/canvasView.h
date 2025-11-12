@@ -5,6 +5,8 @@
 ///
 /// @brief      This class creates and implements methods used for the drawing canvas present on the Sprite Editing
 ///             software.
+///
+/// Code Style Reviewed by: Noah Miller
 /// ----------------------------------------------------------------------------------------------------------------
 #ifndef CANVASVIEW_H
 #define CANVASVIEW_H
@@ -12,8 +14,6 @@
 #include <QWidget>
 #include <QColor>
 #include "frame.h"
-
-/// Code Style Reviewed by: Noah Miller
 
 /// @brief The CanvasView class represents the drawing canvas in the sprite editing software.
 class CanvasView : public QWidget

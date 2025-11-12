@@ -5,6 +5,8 @@
 ///
 /// @brief     This class creates and implements methods used for the sprite document which houses frames, canvas size,
 ///            and fps on the Sprite Editing software.
+///
+/// Code Style Reviewed by: Chris Ventura
 /// ----------------------------------------------------------------------------------------------------------------
 #ifndef SPRITEDOCUMENT_H
 #define SPRITEDOCUMENT_H
@@ -13,8 +15,6 @@
 #include <QVector>
 #include <QString>
 #include "frame.h"
-
-/// Code Style Reviewed by: Chris Ventura
 
 /// @brief The SpriteDocument class represents the document containing frames and settings for the sprite editing software.
 class SpriteDocument : public QObject {
