@@ -1,15 +1,17 @@
-#include "CanvasView.h"
-
 #include <QPainter>
 #include <QMouseEvent>
 #include <QWheelEvent>
-#include <algorithm>
 #include <QStack>
+#include <algorithm>
+#include "canvasView.h"
 
 CanvasView::CanvasView(QWidget *parent)
-    : QWidget(parent), frame_(nullptr),
-      zoom_(20), color_(Qt::black), mode_(Draw),
-      drawing_(false)
+    : QWidget(parent),
+    frame_(nullptr),
+    zoom_(20),
+    color_(Qt::black),
+    mode_(Draw),
+    drawing_(false)
 {
     setMouseTracking(true);
     setAutoFillBackground(true);
@@ -51,48 +53,48 @@ CanvasView::Mode CanvasView::getMode()
 void CanvasView::paintEvent(QPaintEvent * /*event*/)
 {
     QPainter p(this);
-
     p.setRenderHint(QPainter::Antialiasing, false);
     p.setRenderHint(QPainter::SmoothPixmapTransform, false);
 
     if (!frame_)
         return;
 
-    int W = frame_->getWidth();
-    int H = frame_->getHeight();
-    int targetW = W * zoom_;
-    int targetH = H * zoom_;
-    QColor c1(200, 200, 200);
-    QColor c2(240, 240, 240);
+    const int W = frame_->getWidth();
+    const int H = frame_->getHeight();
+    const int targetW = W * zoom_;
+    const int targetH = H * zoom_;
 
+    const QColor c1(200, 200, 200);
+    const QColor c2(240, 240, 240);
     for (int y = 0; y < H; ++y)
     {
         for (int x = 0; x < W; ++x)
         {
-            bool even = ((x + y) & 1) == 0;
+            const bool even = ((x + y) & 1) == 0;
             p.fillRect(x * zoom_, y * zoom_, zoom_, zoom_, even ? c1 : c2);
         }
     }
+
     /// Setup onion skin underlay on frame
     if (onionSkin_ && onionFrame_)
     {
-        /// Convert previous frame to Image
         QImage onionSkin = onionFrame_->image().convertToFormat(QImage::Format_ARGB32);
         QPainter tp(&onionSkin);
         tp.setCompositionMode(QPainter::CompositionMode_SourceIn);
-        /// Draw previous frame onion skin onto current frame
         tp.fillRect(onionSkin.rect(), QColor(100, 255, 100, 60));
         tp.end();
         p.drawImage(QRect(0, 0, targetW, targetH), onionSkin);
     }
 
+    /// draw current image
     QImage &img = frame_->image();
     p.drawImage(QRect(0, 0, targetW, targetH), img, img.rect(), Qt::NoFormatConversion);
 }
 
 void CanvasView::mousePressEvent(QMouseEvent *event)
 {
-    drawing_ = true;
+    if (!frame_)
+        return;
 
     /// Bucket Fill Mode
     if (mode_ == Bucket)
@@ -133,6 +135,8 @@ void CanvasView::mousePressEvent(QMouseEvent *event)
     /// Erase on when right click is pressed
     else if (event->button() == Qt::RightButton)
         mode_ = Erase;
+
+    drawing_ = true;
     mouseMoveEvent(event);
 }
 

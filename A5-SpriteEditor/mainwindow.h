@@ -10,18 +10,16 @@
 
 #include <QMainWindow>
 #include <QColor>
-#include "canvasView.h"
-#include "frame.h"
-#include <QPushButton>
-#include <QSlider>
-#include <QColorDialog>
-#include <QTimer>
 #include <QLabel>
+#include <QColorDialog>
+#include "spriteDocument.h"
+#include "animationPlayer.h"
+#include "canvasView.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui
 {
-    class MainWindow;
+class MainWindow;
 }
 QT_END_NAMESPACE
 
@@ -40,23 +38,22 @@ public:
 
 private slots:
     /// @brief Slot for handling zoom in button click.
-    void onZoomIn();
+    void zoomIn();
 
     /// @brief Slot for handling zoom out button click.
-    void onZoomOut();
+    void zoomOut();
 
     /// @brief Slot for handling apply canvas button click.
-    void on_applyCanvasButton_clicked();
+    void applyCanvasButtonClicked();
 
     /// @brief Slot for handling preview button click.
-    void onPreviewClicked();
-
-    /// @brief Slot for handling animation timer tick.
-    void onAnimTick();
+    void previewClicked();
 
     /// @brief Slot for handling FPS change.
     /// @param v New FPS value
-    void onFpsChanged(int v);
+    void fpsChanged(int v);
+
+    void selectFrameList(int row);
 
 private:
     /// @brief Sets up the canvas within its host widget.
@@ -65,29 +62,11 @@ private:
     /// @brief Sets up connections for zoom controls.
     void setupZoomControls();
 
-    /// @brief Applies the specified zoom level to the canvas.
-    /// @param z The zoom level
-    void applyZoom(int z);
-
-    /// @brief Creates a new canvas with the specified width and height.
-    /// @param w Width of the canvas
-    void newCanvas(int w, int h);
-
     /// @brief Sets up connections for color selection for drawing.
     void setupColorPicker();
 
     /// @brief Sets up connections for frame adding and removal.
     void setupFrameControls();
-
-    /// @brief Adds frame to list of frames and displays new frame.
-    void addFrame();
-
-    /// @brief Removes frame from list and displays previous frame.
-    void removeFrame();
-
-    /// @brief selects frame in list of frames to display that selected frame.
-    /// @param row
-    void selectFrameList(int row);
 
     /// @brief Sets up connections for bucket fill and color replace tools.
     void setupBucketAndReplaceToolControl();
@@ -95,67 +74,45 @@ private:
     /// @brief sets up the connections needed for preview animation functionality.
     void setupPreviewAnimation();
 
-    /// @brief starts the preview animation when button is clicked.
-    void startPreview();
-
-    /// @brief stops/pauses the preview animation when button is clicked.
-    void stopPreview();
-
-    /// @brief adjusts preview playback speed.
-    /// @param fps: fps to play preview playback at.
-    void applyFps(int fps);
-
     /// @brief Sets up connections for save and load buttons.
     void setupSaveLoad();
 
-    /// @brief Saves the current sprite project to a JSON file.
-    void save();
-
-    /// @brief Loads a sprite project from a JSON file.
-    void load();
-
     /// @brief Sets up connections for onion skin button and method.
     void setupOnionSkin();
+
+    /// @brief Applies the zoom level to the canvas.
+    /// @param z The zoom level
+    void applyZoom(int z);
+
+    /// @brief Applies the FPS setting to the document and animation player.
+    /// @param fps The frames per second value
+    void applyFps(int fps);
+
+    /// @brief Starts the preview animation playback.
+    void startPreview();
+
+    /// @brief Stops the preview animation playback.
+    void stopPreview();
 
     /// @brief Displays onion-skinned frame under current displayed frame.
     ///        onion-skinned frame is a lighter green color.
     void onionSkin();
 
+    /// @brief Refreshes the frame list UI to reflect current frames in the document.
+    void refreshFrameListUI();
+
 private:
     Ui::MainWindow *ui; /// The UI object for the main window.
 
-    CanvasView *canvas_; /// The canvas view for drawing.
-    Frame *frame_;       /// The current frame being edited.
+    SpriteDocument* doc_ = nullptr; /// The sprite document being edited.
+    AnimationPlayer* player_ = nullptr; /// The animation player for previewing animations.
 
-    int zoom_ = 20;            /// The current zoom level.
+    CanvasView *canvas_ = nullptr; /// The canvas view for drawing.
+    QLabel *previewLabel_ = nullptr; /// label for previewed frames to be displayed.
+
+    int zoom_ = 20; /// The current zoom level.
     QColor color_ = Qt::black; /// The current drawing color.
-
-    QPushButton *btnZoomIn_;  /// Zoom in button.
-    QPushButton *btnZoomOut_; /// Zoom out button.
-
-    QColorDialog *colorDialog_ = nullptr; /// Color dialog object.
-    QVector<Frame *> frames_;             /// List of frames.
-
-    int currentFrame_ = 0; /// Index of current frame.
-
-    /// how fast the frames should be displayed after each other.
-    QTimer *animTimer_ = nullptr;
-
-    /// bool check if preview animation is playing.
-    bool playing_ = false;
-
-    /// how fast the frames should be displayed (Frames per second).
-    int fps_ = 10;
-
-    /// label for previewed frames to be displayed.
-    QLabel *previewLabel_;
-
-    int previewIndex_ = 0; /// current index of previewed frame.
-
-    bool bucketActive_ = false;  /// bool to check if bucket tool is active.
-    bool replaceActive_ = false; /// bool to check if replace tool is active.
-
-    /// Checks to see if onion-skin feature is active.
-    bool onionSkinOn_ = false;
+    bool playing_ = false; /// bool check if preview animation is playing.
+    bool onionSkinOn_ = false; /// Checks to see if onion-skin feature is active.
 };
 #endif // MAINWINDOW_H

@@ -1,0 +1,79 @@
+#include "animationPlayer.h"
+#include "spriteDocument.h"
+#include "frame.h"
+
+#include <QPixmap>
+#include <QImage>
+#include <QtGlobal>
+
+AnimationPlayer::AnimationPlayer(SpriteDocument* doc, QObject* parent)
+    : QObject(parent), doc_(doc), timer_(new QTimer(this))
+{
+    setFps(fps_);
+
+    /// Connect timer timeout to onTick slot
+    connect(timer_, &QTimer::timeout, this, &AnimationPlayer::onTick);
+}
+
+void AnimationPlayer::setFps(int fps)
+{
+    /// Clamp fps to valid range
+    if (fps < 1) fps = 1;
+    if (fps > 60) fps = 60;
+    fps_ = fps;
+    /// Update timer interval
+    timer_->setInterval(1000 / fps_);
+}
+
+void AnimationPlayer::start()
+{
+    if (!doc_ || playing_) return;
+
+    playIndex_ = doc_->currentFrameIndex();
+    /// Ensure playIndex_ is within valid range
+    if (playIndex_ < 0 || playIndex_ >= doc_->frameCount())
+        playIndex_ = 0;
+
+    if (doc_->frameCount() == 0) return;
+
+    playing_ = true;
+    timer_->start();
+
+    /// Immediately show the first frame
+    onTick();
+}
+
+void AnimationPlayer::stop()
+{
+    if (!playing_) return;
+    playing_ = false;
+    timer_->stop();
+}
+
+void AnimationPlayer::onTick()
+{
+    /// Check if document is valid and has frames
+    if (!doc_ || doc_->frameCount() == 0) {
+        stop();
+        return;
+    }
+
+    /// Advance to next frame
+    playIndex_ = (playIndex_ + 1) % doc_->frameCount();
+
+    /// Get current frame
+    Frame* f = doc_->frameAt(playIndex_);
+    if (!f) return;
+
+    const QImage& img = f->image();
+
+    QPixmap pm = QPixmap::fromImage(img);
+
+    /// Scale pixmap if target size is set
+    if (targetSize_.isValid()) {
+        pm = pm.scaled(targetSize_, Qt::KeepAspectRatio, Qt::FastTransformation);
+    }
+
+    /// Emit signal with the new frame pixmap
+    emit framePixmapReady(pm);
+}

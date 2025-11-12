@@ -16,7 +16,7 @@
 class CanvasView : public QWidget
 {
     Q_OBJECT
-    
+
 public:
     /// @brief Constructor for CanvasView class.
     /// @param parent The parent widget
@@ -39,13 +39,7 @@ public:
     void setDrawColor(QColor &c);
 
     /// @brief Mode enum for different drawing modes.
-    enum Mode
-    {
-        Draw,
-        Erase,
-        Bucket,
-        Replace
-    };
+    enum Mode { Draw, Erase, Bucket, Replace };
 
     /// @brief Sets the current drawing mode.
     /// @param m The mode to set
@@ -59,9 +53,8 @@ public:
     /// @param active checks if onion skin feature is active.
     void setOnionSkin(bool active);
 
-    /// @brief Sets up the previous frame (onion-skinned frame) to be displayed
-    ///        under the current frame.
-    /// @param f previous (onion-skinned) frame.
+    /// @brief Sets the frame to be used for onion-skinning.
+    /// @param f The frame to set for onion-skinning
     void setOnionFrame(Frame *f);
 
 protected:
@@ -86,6 +79,7 @@ protected:
     void wheelEvent(QWheelEvent *event);
 
 private:
+
     /// @brief Converts mouse position to pixel coordinates on the canvas.
     /// @param pos The mouse position
     /// @return Coordinates of the pixel corresponding to the mouse position

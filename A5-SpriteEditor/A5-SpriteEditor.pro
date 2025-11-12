@@ -9,15 +9,19 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    animationPlayer.cpp \
     canvasView.cpp \
     frame.cpp \
     main.cpp \
-    mainwindow.cpp
+    mainwindow.cpp \
+    spriteDocument.cpp
 
 HEADERS += \
+    animationPlayer.h \
     canvasView.h \
     frame.h \
-    mainwindow.h
+    mainwindow.h \
+    spriteDocument.h
 
 FORMS += \
     mainwindow.ui
