@@ -14,6 +14,8 @@
 #include <QString>
 #include "frame.h"
 
+/// Code Style Reviewed by: Chris Ventura
+
 /// @brief The SpriteDocument class represents the document containing frames and settings for the sprite editing software.
 class SpriteDocument : public QObject {
     Q_OBJECT

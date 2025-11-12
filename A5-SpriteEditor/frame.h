@@ -12,6 +12,8 @@
 #include <QImage>
 #include <QColor>
 
+/// Code Style Reviewed by: Moon Jang
+
 /// @brief The Frame class represents a single frame in the sprite editing software.
 class Frame
 {

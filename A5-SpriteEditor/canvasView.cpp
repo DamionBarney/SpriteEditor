@@ -10,6 +10,8 @@
 #include <algorithm>
 #include "canvasView.h"
 
+/// Code Style Reviewed by: Noah Miller
+
 CanvasView::CanvasView(QWidget *parent)
     : QWidget(parent),
     frame_(nullptr),

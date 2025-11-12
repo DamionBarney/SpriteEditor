@@ -14,6 +14,8 @@
 #include <QFileDialog>
 #include <QListWidget>
 
+/// Code Style Reviewed by: Damion Barney
+
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);

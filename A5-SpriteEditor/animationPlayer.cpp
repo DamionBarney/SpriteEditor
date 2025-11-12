@@ -11,6 +11,8 @@
 #include <QImage>
 #include <QtGlobal>
 
+/// Code Style Reviewed by: Moon Jang
+
 AnimationPlayer::AnimationPlayer(SpriteDocument* doc, QObject* parent)
     : QObject(parent), doc_(doc), timer_(new QTimer(this))
 {

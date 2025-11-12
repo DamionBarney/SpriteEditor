@@ -14,6 +14,8 @@
 #include <QJsonArray>
 #include <QtGlobal>
 
+/// Code Style Reviewed by: Chris Ventura
+
 SpriteDocument::SpriteDocument(QObject* parent)
     : QObject(parent)
 {

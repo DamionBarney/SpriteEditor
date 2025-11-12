@@ -17,6 +17,8 @@
 #include "animationPlayer.h"
 #include "canvasView.h"
 
+/// Code Style Reviewed by: Damion Barney
+
 QT_BEGIN_NAMESPACE
 namespace Ui
 {

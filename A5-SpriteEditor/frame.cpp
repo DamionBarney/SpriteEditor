@@ -5,6 +5,8 @@
 /// ----------------------------------------------------------------------------------------------------------------
 #include "Frame.h"
 
+/// Code Style Reviewed by: Moon Jang
+
 namespace {
 const int defaultWidth = 32;
 const int defaultHeight = 32;

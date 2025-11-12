@@ -14,6 +14,8 @@
 #include <QSize>
 #include "spriteDocument.h"
 
+/// Code Style Reviewed by: Moon Jang
+
 /// @brief The AnimationPlayer class handles playback of the sprite animation.
 class AnimationPlayer : public QObject
 {
