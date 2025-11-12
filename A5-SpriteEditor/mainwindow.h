@@ -69,7 +69,7 @@ private:
     void setupFrameControls();
 
     /// @brief Sets up connections for bucket fill and color replace tools.
-    void setupBucketAndReplaceToolControl();
+    void setupBucketReplaceTool();
 
     /// @brief sets up the connections needed for preview animation functionality.
     void setupPreviewAnimation();

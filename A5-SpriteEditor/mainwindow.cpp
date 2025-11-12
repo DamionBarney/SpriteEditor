@@ -20,7 +20,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     setupZoomControls();
     setupColorPicker();
     setupFrameControls();
-    setupBucketAndReplaceToolControl();
+    setupBucketReplaceTool();
     setupPreviewAnimation();
     setupSaveLoad();
     setupOnionSkin();
@@ -127,7 +127,7 @@ void MainWindow::setupFrameControls()
             this, &MainWindow::applyCanvasButtonClicked);
 }
 
-void MainWindow::setupBucketAndReplaceToolControl()
+void MainWindow::setupBucketReplaceTool()
 {
     /// Connect fill bucket button to set canvas mode to Bucket
     connect(ui->fillBucketButton, &QPushButton::clicked, this, [this]()
