@@ -46,7 +46,7 @@
         <widget class="QListWidget" name="frameList"/>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout">
+        <layout class="QHBoxLayout" name="addRemoveLayout">
          <item>
           <widget class="QPushButton" name="addFrameButton">
            <property name="text">
@@ -84,7 +84,7 @@
      <widget class="QWidget" name="toolPanel" native="true">
       <layout class="QVBoxLayout" name="verticalLayout_4">
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <layout class="QHBoxLayout" name="saveLoadLayout">
          <item>
           <widget class="QPushButton" name="saveButton">
            <property name="text">
@@ -104,14 +104,14 @@
        <item>
         <layout class="QHBoxLayout" name="ZoomGroup">
          <item>
-          <widget class="QToolButton" name="ZoomIn">
+          <widget class="QToolButton" name="zoomIn">
            <property name="text">
             <string>Zoom +</string>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QToolButton" name="ZoomOut">
+          <widget class="QToolButton" name="zoomOut">
            <property name="text">
             <string>Zoom -</string>
            </property>
@@ -130,7 +130,7 @@
         </widget>
        </item>
        <item>
-        <layout class="QVBoxLayout" name="CanvasSizeLayout">
+        <layout class="QVBoxLayout" name="canvasSizeLayout">
          <item>
           <widget class="QGroupBox" name="toolBox">
            <property name="layoutDirection">
@@ -167,7 +167,7 @@
         </layout>
        </item>
        <item>
-        <layout class="QVBoxLayout" name="verticalLayout">
+        <layout class="QVBoxLayout" name="canvasSizeLayout_2">
          <item>
           <widget class="QGroupBox" name="canvasSizeBox">
            <property name="title">
@@ -223,7 +223,7 @@
              <number>32</number>
             </property>
            </widget>
-           <widget class="QLabel" name="label">
+           <widget class="QLabel" name="widthLabel">
             <property name="geometry">
              <rect>
               <x>10</x>
@@ -236,7 +236,7 @@
              <string>Width</string>
             </property>
            </widget>
-           <widget class="QLabel" name="label_2">
+           <widget class="QLabel" name="heightLabel">
             <property name="geometry">
              <rect>
               <x>10</x>
