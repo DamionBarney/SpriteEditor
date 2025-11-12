@@ -16,8 +16,7 @@
 #include "frame.h"
 
 /// @brief The CanvasView class represents the drawing canvas in the sprite editing software.
-class CanvasView : public QWidget
-{
+class CanvasView : public QWidget {
     Q_OBJECT
 
 public:
