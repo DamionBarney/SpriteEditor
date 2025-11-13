@@ -13,10 +13,9 @@
 #include "frame.h"
 
 AnimationPlayer::AnimationPlayer(SpriteDocument* doc, QObject* parent)
-    : QObject(parent), doc_(doc), timer_(new QTimer(this))
-{
-    setFps(fps_);
+    : QObject(parent), doc_(doc), timer_(new QTimer(this)){
 
+    setFps(fps_);
     /// Connect timer timeout to onTick slot
     connect(timer_, &QTimer::timeout, this, &AnimationPlayer::onTick);
 }

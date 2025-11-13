@@ -51,8 +51,9 @@ void MainWindow::setupCanvasIntoHost() {
     canvas_->setMode(CanvasView::Draw);
 
     refreshFrameListUI();
-    if (ui->frameList->count() > 0)
+    if (ui->frameList->count() > 0){
         ui->frameList->setCurrentRow(doc_->currentFrameIndex());
+    }
 }
 
 void MainWindow::setupZoomControls() {
@@ -106,14 +107,17 @@ void MainWindow::setupFrameControls() {
     connect(doc_, &SpriteDocument::currentFrameChanged, this, [this](int idx){
         if (canvas_) {
             canvas_->setFrame(doc_->currentFrame());
-            if (onionSkinOn_ && idx > 0)
+            if (onionSkinOn_ && idx > 0){
                 canvas_->setOnionFrame(doc_->frameAt(idx - 1));
-            else
+        }
+            else {
                 canvas_->setOnionFrame(nullptr);
+            }
             canvas_->update();
         }
-        if (ui->frameList && idx >= 0 && idx < ui->frameList->count())
+        if (ui->frameList && idx >= 0 && idx < ui->frameList->count()){
             ui->frameList->setCurrentRow(idx);
+        }
     });
 
     player_ = new AnimationPlayer(doc_, this);
@@ -163,8 +167,7 @@ void MainWindow::setupBucketReplaceTool() {
 
 void MainWindow::setupPreviewAnimation() {
     /// previewFrame does not have a layout
-    if (!ui->previewFrame->layout())
-    {
+    if (!ui->previewFrame->layout()){
         auto *lay = new QVBoxLayout(ui->previewFrame);
         lay->setContentsMargins(0, 0, 0, 0);
         lay->setSpacing(0);
@@ -190,7 +193,7 @@ void MainWindow::setupPreviewAnimation() {
 void MainWindow::applyFps(int fps) {
     if (fps < 1) fps = 1;
     if (fps > 60) fps = 60;
-    if (player_) player_->setFps(fps);;
+    if (player_) player_->setFps(fps);
 }
 
 void MainWindow::startPreview() {
@@ -257,8 +260,9 @@ void MainWindow::refreshFrameListUI() {
         ui->frameList->addItem(QString("Frame %1").arg(i + 1));
 
     const int idx = doc_->currentFrameIndex();
-    if (idx >= 0 && idx < ui->frameList->count())
+    if (idx >= 0 && idx < ui->frameList->count()){
         ui->frameList->setCurrentRow(idx);
+    }
 }
 
 void MainWindow::zoomIn() {
@@ -277,10 +281,11 @@ void MainWindow::applyCanvasButtonClicked() {
 }
 
 void MainWindow::previewClicked() {
-    if (playing_)
+    if (playing_){
         stopPreview();
-    else
+    } else {
         startPreview();
+    }
 }
 
 void MainWindow::fpsChanged(int v) {

@@ -55,8 +55,7 @@ void SpriteDocument::newCanvas(int w, int h) {
     Frame* fresh = new Frame(w, h);
 
     /// Replace current frame with new frame, adjusting frame list as necessary
-    if (currentIndex_ < 0 || currentIndex_ >= frames_.size())
-    {
+    if (currentIndex_ < 0 || currentIndex_ >= frames_.size()){
         clearAllFrames();
         frames_.append(fresh);
         currentIndex_ = 0;
@@ -65,8 +64,7 @@ void SpriteDocument::newCanvas(int w, int h) {
         emit currentFrameChanged(currentIndex_);
     }
     /// Replace existing frame at current index
-    else
-    {
+    else{
         Frame* old = frames_[currentIndex_];
         frames_[currentIndex_] = fresh;
         delete old;
@@ -98,12 +96,10 @@ void SpriteDocument::addFrame() {
 
 void SpriteDocument::removeFrame(int index) {
     /// Validate frame index
-    if (index < 0 || index >= frames_.size())
-        return;
+    if (index < 0 || index >= frames_.size()) return;
 
     /// Clear frame if only 1 frame exists
-    if (frames_.size() == 1)
-    {
+    if (frames_.size() == 1){
         QColor transparent = Qt::transparent;
         frames_[0]->clear(transparent);
         emit currentFrameChanged(0);
@@ -116,8 +112,9 @@ void SpriteDocument::removeFrame(int index) {
     delete victim;
 
     /// Update frame index to previous frame
-    if (index >= frames_.size())
+    if (index >= frames_.size()){
         index = frames_.size() - 1;
+    }
     currentIndex_ = index;
 
     /// Update all frames index
@@ -127,10 +124,12 @@ void SpriteDocument::removeFrame(int index) {
 
 void SpriteDocument::selectFrame(int index) {
     /// Validate frame index
-    if (index < 0 || index >= frames_.size())
+    if (index < 0 || index >= frames_.size()){
         return;
-    if (currentIndex_ == index)
+    }
+    if (currentIndex_ == index){
         return;
+    }
 
     /// Update current frame index
     currentIndex_ = index;
@@ -139,7 +138,9 @@ void SpriteDocument::selectFrame(int index) {
 }
 
 bool SpriteDocument::saveToJson(const QString& path) {
-    if (frames_.isEmpty()) return false;
+    if (frames_.isEmpty()){
+        return false;
+    }
 
     /// Build json data from Frame settings
     QJsonObject root;
@@ -149,8 +150,7 @@ bool SpriteDocument::saveToJson(const QString& path) {
 
     /// Convert each frame into array of pixels
     QJsonArray frameArray;
-    for (int i = 0; i < frames_.size(); ++i)
-    {
+    for (int i = 0; i < frames_.size(); ++i){
         const QImage& img = frames_[i]->image();
         QByteArray arr;
         QBuffer buffer(&arr);
@@ -172,14 +172,16 @@ bool SpriteDocument::saveToJson(const QString& path) {
 
 bool SpriteDocument::loadFromJson(const QString& path) {
     QFile file(path);
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly)){
         return false;
+    }
 
     /// Get data from Json file
     const QByteArray data = file.readAll();
     QJsonDocument doc = QJsonDocument::fromJson(data);
-    if (!doc.isObject())
+    if (!doc.isObject()){
         return false;
+    }
 
     /// Set sprite settings from Json
     QJsonObject root = doc.object();
@@ -193,8 +195,7 @@ bool SpriteDocument::loadFromJson(const QString& path) {
 
     /// Build each frame from Json data
     QJsonArray arr = root["frames"].toArray();
-    for (int i = 0; i < arr.size(); ++i)
-    {
+    for (int i = 0; i < arr.size(); ++i){
         QByteArray ba = QByteArray::fromBase64(arr[i].toString().toLatin1());
         QImage img;
         img.loadFromData(ba, "PNG");
@@ -204,8 +205,9 @@ bool SpriteDocument::loadFromJson(const QString& path) {
         frames_.append(f);
     }
 
-    if (frames_.isEmpty())
+    if (frames_.isEmpty()){
         frames_.append(new Frame(w, h));
+    }
 
     currentIndex_ = 0;
 

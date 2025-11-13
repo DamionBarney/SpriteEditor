@@ -56,7 +56,7 @@ void CanvasView::paintEvent(QPaintEvent * /*event*/) {
     p.setRenderHint(QPainter::Antialiasing, false);
     p.setRenderHint(QPainter::SmoothPixmapTransform, false);
 
-    if (!frame_) { return; }
+    if (!frame_) return;
 
     const int W = frame_->getWidth();
     const int H = frame_->getHeight();
@@ -88,7 +88,7 @@ void CanvasView::paintEvent(QPaintEvent * /*event*/) {
 }
 
 void CanvasView::mousePressEvent(QMouseEvent *event) {
-    if (!frame_) { return; }
+    if (!frame_) return;
 
     /// Bucket Fill Mode
     if (mode_ == Bucket) {
@@ -97,7 +97,7 @@ void CanvasView::mousePressEvent(QMouseEvent *event) {
         QColor replacement = color_;
         QColor target = frame_->pixelColor(pix.x(), pix.y());
 
-        if (target == replacement) { return; }
+        if (target == replacement) return;
 
         bucketPaint(pix.x(), pix.y(), target, replacement);
         update();
@@ -111,7 +111,7 @@ void CanvasView::mousePressEvent(QMouseEvent *event) {
         QColor replacement = color_;
         QColor target = frame_->pixelColor(pix.x(), pix.y());
 
-        if (target == replacement) { return; }
+        if (target == replacement) return;
 
         /// Replace all instances of target color with replacement color
         replaceColor(target, replacement);
@@ -127,19 +127,18 @@ void CanvasView::mousePressEvent(QMouseEvent *event) {
     else if (event->button() == Qt::RightButton) {
         mode_ = Erase;
     }
-
     drawing_ = true;
     mouseMoveEvent(event);
 }
 
 void CanvasView::mouseMoveEvent(QMouseEvent *event) {
-    if (!frame_ || !drawing_) { return; }
+    if (!frame_ || !drawing_) return;
 
     QPointF pos = event->pos();
     QPoint pix = pixelFromMouse(pos);
 
     /// Ensure pixel is within bounds of canvas
-    if (pix.x() < 0 || pix.y() < 0 || pix.x() >= frame_->getWidth() || pix.y() >= frame_->getHeight()) { return; }
+    if (pix.x() < 0 || pix.y() < 0 || pix.x() >= frame_->getWidth() || pix.y() >= frame_->getHeight()) return;
 
     /// Draw or Erase based on current mode
     if (mode_ == Draw) {
@@ -215,12 +214,12 @@ void CanvasView::bucketPaint(int sx, int sy, QColor &targetRGB, QColor &replaceR
     /// Translate QColor parameters into QRgbs, necessary for later code.
     QRgb targetRgb = targetRGB.rgba();
     QRgb replRgb = replaceRGB.rgba();
-    if (targetRgb == replRgb) { return; }
+    if (targetRgb == replRgb)  return;
 
     /// Check if selected pixel is within the bounds of the canvas, and that the target color is the same as the replacement color.
     /// Method ends early if either is false.
-    if (sx < 0 || sy < 0 || sx >= width || sy >= height) { return; }
-    if (img.pixel(sx, sy) != targetRgb) { return; }
+    if (sx < 0 || sy < 0 || sx >= width || sy >= height) return;
+    if (img.pixel(sx, sy) != targetRgb) return;
 
     /// Create stack for storing unchecked pixels.
     QStack<QPoint> st;
