@@ -27,8 +27,7 @@ class MainWindow;
 QT_END_NAMESPACE
 
 /// @brief The MainWindow class represents the main window of the sprite editing software.
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:

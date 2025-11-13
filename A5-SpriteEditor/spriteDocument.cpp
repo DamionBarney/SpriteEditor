@@ -5,9 +5,6 @@
 ///
 /// Code Style Reviewed by: Chris Ventura
 /// ----------------------------------------------------------------------------------------------------------------
-#include "spriteDocument.h"
-#include "frame.h"
-
 #include <QFile>
 #include <QImage>
 #include <QBuffer>
@@ -15,6 +12,9 @@
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QtGlobal>
+#include "spriteDocument.h"
+#include "frame.h"
+
 
 SpriteDocument::SpriteDocument(QObject* parent) : QObject(parent) {
 }

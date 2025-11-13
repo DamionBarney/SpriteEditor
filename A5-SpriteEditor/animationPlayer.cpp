@@ -5,13 +5,12 @@
 ///
 /// Code Style Reviewed by: Moon Jang
 /// ----------------------------------------------------------------------------------------------------------------
-#include "animationPlayer.h"
-#include "spriteDocument.h"
-#include "frame.h"
-
 #include <QPixmap>
 #include <QImage>
 #include <QtGlobal>
+#include "animationPlayer.h"
+#include "spriteDocument.h"
+#include "frame.h"
 
 AnimationPlayer::AnimationPlayer(SpriteDocument* doc, QObject* parent)
     : QObject(parent), doc_(doc), timer_(new QTimer(this))
@@ -22,24 +21,14 @@ AnimationPlayer::AnimationPlayer(SpriteDocument* doc, QObject* parent)
     connect(timer_, &QTimer::timeout, this, &AnimationPlayer::onTick);
 }
 
-void AnimationPlayer::setFps(int fps)
-{
-    /// Clamp fps to valid range
-    if (fps < 1) fps = 1;
-    if (fps > 60) fps = 60;
-    fps_ = fps;
-    /// Update timer interval
-    timer_->setInterval(1000 / fps_);
-}
-
-void AnimationPlayer::start()
-{
+void AnimationPlayer::start() {
     if (!doc_ || playing_) return;
 
     playIndex_ = doc_->currentFrameIndex();
     /// Ensure playIndex_ is within valid range
-    if (playIndex_ < 0 || playIndex_ >= doc_->frameCount())
+    if (playIndex_ < 0 || playIndex_ >= doc_->frameCount()) {
         playIndex_ = 0;
+    }
 
     if (doc_->frameCount() == 0) return;
 
@@ -50,15 +39,34 @@ void AnimationPlayer::start()
     onTick();
 }
 
-void AnimationPlayer::stop()
-{
+void AnimationPlayer::stop() {
     if (!playing_) return;
     playing_ = false;
     timer_->stop();
 }
 
-void AnimationPlayer::onTick()
-{
+bool AnimationPlayer::isPlaying() {
+    return playing_;
+}
+
+void AnimationPlayer::setFps(int fps) {
+    /// Clamp fps to valid range
+    if (fps < 1) fps = 1;
+    if (fps > 60) fps = 60;
+    fps_ = fps;
+    /// Update timer interval
+    timer_->setInterval(1000 / fps_);
+}
+
+int AnimationPlayer::fps() {
+    return fps_;
+}
+
+void AnimationPlayer::setTargetSize(const QSize& size) {
+    targetSize_ = size;
+}
+
+void AnimationPlayer::onTick() {
     /// Check if document is valid and has frames
     if (!doc_ || doc_->frameCount() == 0) {
         stop();

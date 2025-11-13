@@ -5,16 +5,16 @@
 ///
 /// Code Style Reviewed by: Damion Barney
 /// ----------------------------------------------------------------------------------------------------------------
-#include "MainWindow.h"
-#include "canvasView.h"
-#include "spriteDocument.h"
-#include "animationPlayer.h"
-#include "ui_Mainwindow.h"
 #include <QVBoxLayout>
 #include <QPushButton>
 #include <QSlider>
 #include <QFileDialog>
 #include <QListWidget>
+#include "MainWindow.h"
+#include "canvasView.h"
+#include "spriteDocument.h"
+#include "animationPlayer.h"
+#include "ui_Mainwindow.h"
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);

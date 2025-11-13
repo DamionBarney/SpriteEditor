@@ -15,8 +15,7 @@
 #include <QColor> 
 
 /// @brief The Frame class represents a single frame in the sprite editing software.
-class Frame
-{
+class Frame {
 public:
     /// @brief Constructor for Frame class.
     Frame();

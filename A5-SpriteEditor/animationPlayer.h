@@ -17,8 +17,7 @@
 #include "spriteDocument.h"
 
 /// @brief The AnimationPlayer class handles playback of the sprite animation.
-class AnimationPlayer : public QObject
-{
+class AnimationPlayer : public QObject {
     Q_OBJECT
 public:
     /// @brief Constructor for AnimationPlayer class.
@@ -34,7 +33,7 @@ public:
 
     /// @brief Checks if the animation is currently playing.
     /// @return true if playing, false otherwise
-    bool isPlaying() { return playing_; }
+    bool isPlaying();
 
     /// @brief adjusts preview playback speed.
     /// @param fps: fps to play preview playback at.
@@ -42,11 +41,11 @@ public:
 
     /// @brief Gets the current frames per second (FPS) setting.
     /// @return current frame rate in frames per second
-    int fps() { return fps_; }
+    int fps();
 
     /// @brief Sets the target size for the animation frames.
     /// @param sz The target size
-    void setTargetSize(const QSize& sz) { targetSize_ = sz; }
+    void setTargetSize(const QSize& size);
 
 signals:
     /// @brief Signal emitted when a new frame pixmap is ready.
