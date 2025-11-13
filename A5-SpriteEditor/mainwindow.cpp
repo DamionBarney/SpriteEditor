@@ -16,8 +16,7 @@
 #include <QFileDialog>
 #include <QListWidget>
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow)
-{
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
     doc_ = new SpriteDocument(this);
@@ -36,13 +35,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     applyFps(doc_->fps());
 }
 
-MainWindow::~MainWindow()
-{
+MainWindow::~MainWindow() {
     delete ui;
 }
 
-void MainWindow::setupCanvasIntoHost()
-{
+void MainWindow::setupCanvasIntoHost() {
     QWidget *host = ui->canvasHost;
 
     canvas_ = new CanvasView(host);
@@ -58,23 +55,20 @@ void MainWindow::setupCanvasIntoHost()
         ui->frameList->setCurrentRow(doc_->currentFrameIndex());
 }
 
-void MainWindow::setupZoomControls()
-{
+void MainWindow::setupZoomControls() {
     /// Connect zoom in and zoom out buttons to their respective slots
     connect(ui->zoomIn, &QToolButton::clicked, this, &MainWindow::zoomIn);
     connect(ui->zoomOut, &QToolButton::clicked, this, &MainWindow::zoomOut);
 }
 
-void MainWindow::applyZoom(int z)
-{
+void MainWindow::applyZoom(int z) {
     if (z < 2) z = 2;
     if (z > 64) z = 64;
     zoom_ = z;
     canvas_->setZoom(zoom_);
 }
 
-void MainWindow::setupColorPicker()
-{
+void MainWindow::setupColorPicker() {
     /// Create colorDialog
     auto* colorDialog = new QColorDialog(this);
     colorDialog->setOption(QColorDialog::NoButtons);
@@ -94,8 +88,7 @@ void MainWindow::setupColorPicker()
                 } });
 }
 
-void MainWindow::setupFrameControls()
-{
+void MainWindow::setupFrameControls() {
     /// Connect frame control buttons to their respective slots
     connect(ui->addFrameButton,    &QPushButton::clicked, this, [this]{ doc_->addFrame(); });
     connect(ui->removeFrameButton, &QPushButton::clicked, this, [this]{
@@ -134,8 +127,7 @@ void MainWindow::setupFrameControls()
     });
 }
 
-void MainWindow::setupBucketReplaceTool()
-{
+void MainWindow::setupBucketReplaceTool() {
     /// Connect fill bucket button to set canvas mode to Bucket
     connect(ui->fillBucketButton, &QPushButton::clicked, this, [this]()
             {
@@ -169,8 +161,7 @@ void MainWindow::setupBucketReplaceTool()
                 } });
 }
 
-void MainWindow::setupPreviewAnimation()
-{
+void MainWindow::setupPreviewAnimation() {
     /// previewFrame does not have a layout
     if (!ui->previewFrame->layout())
     {
@@ -196,31 +187,27 @@ void MainWindow::setupPreviewAnimation()
     });
 }
 
-void MainWindow::applyFps(int fps)
-{
+void MainWindow::applyFps(int fps) {
     if (fps < 1) fps = 1;
     if (fps > 60) fps = 60;
     if (player_) player_->setFps(fps);;
 }
 
-void MainWindow::startPreview()
-{
+void MainWindow::startPreview() {
     if (playing_) return;
     playing_ = true;
     if (player_) player_->start();
     ui->PreviewFrame->setText("Pause");
 }
 
-void MainWindow::stopPreview()
-{
+void MainWindow::stopPreview() {
     if (!playing_) return;
     playing_ = false;
     if (player_) player_->stop();
     ui->PreviewFrame->setText("Preview");
 }
 
-void MainWindow::setupSaveLoad()
-{
+void MainWindow::setupSaveLoad() {
     connect(ui->saveButton, &QPushButton::clicked, this, [this]{
         const QString fileName = QFileDialog::getSaveFileName(this, "Save Sprite Project", "", "Sprite JSON (*.json)");
         if (!fileName.isEmpty()) doc_->saveToJson(fileName);
@@ -236,14 +223,12 @@ void MainWindow::setupSaveLoad()
     });
 }
 
-void MainWindow::setupOnionSkin()
-{
+void MainWindow::setupOnionSkin() {
     connect(ui->onionSkinButton, &QPushButton::clicked, this, [this]{ onionSkin(); });
 }
 
 
-void MainWindow::onionSkin()
-{
+void MainWindow::onionSkin() {
     onionSkinOn_ = !onionSkinOn_;
 
     /// Set view of Onion Skin to represent active/inactive
@@ -260,8 +245,7 @@ void MainWindow::onionSkin()
     if (canvas_) canvas_->update();
 }
 
-void MainWindow::refreshFrameListUI()
-{
+void MainWindow::refreshFrameListUI() {
     if (!ui->frameList) return;
 
     /// Rebuild frame list UI
@@ -277,39 +261,33 @@ void MainWindow::refreshFrameListUI()
         ui->frameList->setCurrentRow(idx);
 }
 
-void MainWindow::zoomIn()
-{
+void MainWindow::zoomIn() {
     applyZoom(zoom_ + 2);
 }
 
-void MainWindow::zoomOut()
-{
+void MainWindow::zoomOut() {
     applyZoom(zoom_ - 2);
 }
 
-void MainWindow::applyCanvasButtonClicked()
-{
+void MainWindow::applyCanvasButtonClicked() {
     /// Create new canvas with specified width and height
     const int w = ui->spinCanvasW->value();
     const int h = ui->spinCanvasH->value();
     doc_->newCanvas(w, h);
 }
 
-void MainWindow::previewClicked()
-{
+void MainWindow::previewClicked() {
     if (playing_)
         stopPreview();
     else
         startPreview();
 }
 
-void MainWindow::fpsChanged(int v)
-{
+void MainWindow::fpsChanged(int v) {
     applyFps(v);
 }
 
-void MainWindow::selectFrameList(int row)
-{
+void MainWindow::selectFrameList(int row) {
     doc_->selectFrame(row);
 }
 

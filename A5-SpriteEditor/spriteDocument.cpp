@@ -16,30 +16,24 @@
 #include <QJsonArray>
 #include <QtGlobal>
 
-SpriteDocument::SpriteDocument(QObject* parent)
-    : QObject(parent)
-{
+SpriteDocument::SpriteDocument(QObject* parent) : QObject(parent) {
 }
 
-SpriteDocument::~SpriteDocument()
-{
+SpriteDocument::~SpriteDocument() {
     clearAllFrames();
 }
 
-int SpriteDocument::width()
-{
+int SpriteDocument::width() {
     if (currentFrame()) return currentFrame()->getWidth();
     return 0;
 }
 
-int SpriteDocument::height()
-{
+int SpriteDocument::height() {
     if (currentFrame()) return currentFrame()->getHeight();
     return 0;
 }
 
-void SpriteDocument::setFps(int fps)
-{
+void SpriteDocument::setFps(int fps) {
     if (fps < 1) fps = 1;
     if (fps > 60) fps = 60;
     if (fps_ == fps) return;
@@ -47,20 +41,17 @@ void SpriteDocument::setFps(int fps)
     emit fpsChanged(fps_);
 }
 
-Frame* SpriteDocument::currentFrame()
-{
+Frame* SpriteDocument::currentFrame() {
     if (currentIndex_ < 0 || currentIndex_ >= frames_.size()) return nullptr;
     return frames_[currentIndex_];
 }
 
-Frame* SpriteDocument::frameAt(int i)
-{
+Frame* SpriteDocument::frameAt(int i) {
     if (i < 0 || i >= frames_.size()) return nullptr;
     return frames_[i];
 }
 
-void SpriteDocument::newCanvas(int w, int h)
-{
+void SpriteDocument::newCanvas(int w, int h) {
     Frame* fresh = new Frame(w, h);
 
     /// Replace current frame with new frame, adjusting frame list as necessary
@@ -86,8 +77,7 @@ void SpriteDocument::newCanvas(int w, int h)
     emit canvasResized(w, h);
 }
 
-void SpriteDocument::addFrame()
-{
+void SpriteDocument::addFrame() {
     int w = 32, h = 32;
     if (currentFrame()) { w = currentFrame()->getWidth(); h = currentFrame()->getHeight(); }
 
@@ -103,8 +93,7 @@ void SpriteDocument::addFrame()
     emit currentFrameChanged(currentIndex_);
 }
 
-void SpriteDocument::removeFrame(int index)
-{
+void SpriteDocument::removeFrame(int index) {
     /// Validate frame index
     if (index < 0 || index >= frames_.size())
         return;
@@ -132,8 +121,7 @@ void SpriteDocument::removeFrame(int index)
     emit currentFrameChanged(currentIndex_);
 }
 
-void SpriteDocument::selectFrame(int index)
-{
+void SpriteDocument::selectFrame(int index) {
     /// Validate frame index
     if (index < 0 || index >= frames_.size())
         return;
@@ -146,8 +134,7 @@ void SpriteDocument::selectFrame(int index)
     emit currentFrameChanged(currentIndex_);
 }
 
-bool SpriteDocument::saveToJson(const QString& path)
-{
+bool SpriteDocument::saveToJson(const QString& path) {
     if (frames_.isEmpty()) return false;
 
     /// Build json data from Frame settings
@@ -179,8 +166,7 @@ bool SpriteDocument::saveToJson(const QString& path)
     return true;
 }
 
-bool SpriteDocument::loadFromJson(const QString& path)
-{
+bool SpriteDocument::loadFromJson(const QString& path) {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
         return false;
@@ -226,8 +212,7 @@ bool SpriteDocument::loadFromJson(const QString& path)
     return true;
 }
 
-void SpriteDocument::clearAllFrames()
-{
+void SpriteDocument::clearAllFrames() {
     qDeleteAll(frames_);
     frames_.clear();
     currentIndex_ = -1;
