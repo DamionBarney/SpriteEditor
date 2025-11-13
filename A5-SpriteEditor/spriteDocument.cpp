@@ -79,7 +79,10 @@ void SpriteDocument::newCanvas(int w, int h) {
 
 void SpriteDocument::addFrame() {
     int w = 32, h = 32;
-    if (currentFrame()) { w = currentFrame()->getWidth(); h = currentFrame()->getHeight(); }
+    if (currentFrame()) {
+        w = currentFrame()->getWidth();
+        h = currentFrame()->getHeight();
+    }
 
     /// Create new frame with same width and height
     Frame* f = new Frame(w, h);
@@ -113,7 +116,8 @@ void SpriteDocument::removeFrame(int index) {
     delete victim;
 
     /// Update frame index to previous frame
-    if (index >= frames_.size()) index = frames_.size() - 1;
+    if (index >= frames_.size())
+        index = frames_.size() - 1;
     currentIndex_ = index;
 
     /// Update all frames index
